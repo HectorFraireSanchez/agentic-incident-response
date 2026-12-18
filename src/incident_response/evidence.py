@@ -20,13 +20,14 @@ def read_incident_evidence(incident_id: int) -> IncidentEvidence | None:
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as connection:
         connection.read_only = True
         incident = connection.execute(
-            "SELECT served_revision, opened_at, probe_results FROM incidents WHERE incident_id = %s",
+            """SELECT served_revision, opened_at, probe_results, observed_deployment_at
+               FROM incidents WHERE incident_id = %s""",
             (incident_id,),
         ).fetchone()
         if incident is None:
             return None
 
-        revision, opened_at, raw_probes = incident
+        revision, opened_at, raw_probes, activated_at = incident
         releases = connection.execute(
             """
             SELECT related.revision, related.snapshot, related.previous_revision
@@ -51,6 +52,7 @@ def read_incident_evidence(incident_id: int) -> IncidentEvidence | None:
                 served_revision=release,
                 declared_snapshot=snapshot,
                 previous_revision=previous,
+                activated_at=activated_at if release == revision else None,
             )
             for release, snapshot, previous in releases
         ],

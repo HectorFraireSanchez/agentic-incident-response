@@ -1,0 +1,7 @@
+{
+  "stale-snapshot": {"revision": "support-v2", "fault": null, "cause": "stale_snapshot", "status": "resolved", "rollback": true, "recovered": true},
+  "ambiguous-snapshot": {"revision": "support-v3", "fault": null, "cause": "stale_snapshot", "status": "resolved", "rollback": true, "recovered": true},
+  "healthy-deployment": {"revision": "support-v4", "fault": null, "cause": null, "status": "no_incident", "rollback": false, "recovered": false},
+  "unrelated-regression": {"revision": "support-v1", "fault": "unrelated", "cause": "unknown", "status": "needs_review", "rollback": false, "recovered": false},
+  "verification-failure": {"revision": "support-v2", "fault": "recovery", "cause": "stale_snapshot", "status": "needs_review", "rollback": true, "recovered": false}
+}

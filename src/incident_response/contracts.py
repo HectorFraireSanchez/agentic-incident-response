@@ -11,6 +11,7 @@ class ReleaseEvidence(BaseModel):
     served_revision: str
     declared_snapshot: str
     previous_revision: str | None
+    activated_at: datetime | None = None
 
 
 class ProbeEvidence(BaseModel):

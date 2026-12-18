@@ -36,6 +36,9 @@ class QualityScan(BaseModel):
 def initialize_incidents() -> None:
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as connection:
         connection.execute(MIGRATION.read_text(encoding="utf-8"))
+        connection.execute(
+            MIGRATION.with_name("005_deployment_observation.sql").read_text(encoding="utf-8")
+        )
 
 
 def scan_quality(
@@ -71,12 +74,14 @@ def record_incident(occurrence: str, revision: str, results: list[ProbeResult]) 
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as connection:
         inserted = connection.execute(
             """
-            INSERT INTO incidents (occurrence, served_revision, probe_results)
-            VALUES (%s, %s, %s)
+            INSERT INTO incidents (occurrence, served_revision, probe_results, observed_deployment_at)
+            VALUES (%s, %s, %s, (
+                SELECT activated_at FROM demo_active_release WHERE revision = %s AND singleton
+            ))
             ON CONFLICT (occurrence) DO NOTHING
             RETURNING incident_id
             """,
-            (occurrence, revision, Jsonb([result.model_dump(mode="json") for result in results])),
+            (occurrence, revision, Jsonb([result.model_dump(mode="json") for result in results]), revision),
         ).fetchone()
         if inserted is not None:
             return inserted[0]

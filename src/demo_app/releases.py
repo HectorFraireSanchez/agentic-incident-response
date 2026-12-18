@@ -11,15 +11,21 @@ MIGRATIONS = Path(__file__).with_name("migrations")
 
 def initialize_releases() -> None:
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as connection:
-        for name in ("001_releases.sql", "002_release_evidence.sql", "003_receipts.sql"):
+        for name in ("001_releases.sql", "002_release_evidence.sql", "003_receipts.sql",
+                     "004_fixture_conditions.sql"):
             connection.execute((MIGRATIONS / name).read_text(encoding="utf-8"))
 
 
 def active_release() -> tuple[str, str] | None:
+    context = serving_context()
+    return (context[0], context[1]) if context else None
+
+
+def serving_context() -> tuple[str, str, str | None] | None:
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as connection:
         return connection.execute(
             """
-            SELECT release.revision, release.snapshot
+            SELECT release.revision, release.snapshot, active.fixture_fault
             FROM demo_active_release AS active
             JOIN demo_releases AS release ON release.revision = active.revision
             """

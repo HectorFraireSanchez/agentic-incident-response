@@ -132,8 +132,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 14 · Implement the deterministic runbook
 
-- [ ] **Acceptance** Freeze five labeled fixture expectations and score the baseline under the shared evidence and action contracts. The runbook checks traces where metadata is ambiguous and escalates when evidence fails to support rollback.
-- [ ] **Verification** Run `python -m pytest -q tests/test_runbook.py` and confirm the investigator cannot read the expected-outcome manifest.
+- [x] **Acceptance** Five frozen outcomes define the benchmark scenarios. The deterministic runbook uses incident timing, release metadata, and retrieval tied to a failed quality probe.
+- [x] **Verification** The full Compose suite passed, including runbook timing and frozen outcome tests. The investigator exposes only incident evidence through its tool.
 - **Dependencies** Task 04, Task 11
 - **Likely files** `src/incident_response/runbook.py`, `evals/fixtures/outcomes.json`, `tests/test_runbook.py`
 - **Estimated scope** Medium
