@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Incident replay · Agentic Incident Response</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./replay.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p id="mode" class="tag" role="status">Loading replay</p>
+      <h1>Incident replay</h1>
+      <p id="summary"></p>
+    </header>
+    <div id="content" hidden>
+      <section aria-labelledby="comparison-title">
+        <h2 id="comparison-title">Answer before and after rollback</h2>
+        <p id="question" class="question"></p>
+        <dl class="comparison" id="comparison"></dl>
+      </section>
+      <section class="timeline" aria-labelledby="timeline-title">
+        <div class="timeline-controls">
+          <h2 id="timeline-title">Incident timeline</h2>
+          <div class="controls">
+            <button id="previous" type="button">Previous event</button>
+            <button id="next" type="button">Next event</button>
+          </div>
+        </div>
+        <div class="timeline-grid">
+          <ol id="events" aria-label="Recorded events"></ol>
+          <article id="event" aria-live="polite" aria-atomic="true">
+            <h3 id="event-title"></h3>
+            <dl id="event-fields"></dl>
+          </article>
+        </div>
+      </section>
+    </div>
+    <footer><a href="https://github.com/HectorFraireSanchez/agentic-incident-response#run-locally">Reproduce this incident locally</a></footer>
+    <noscript>Enable JavaScript to inspect the recorded evidence.</noscript>
+  </main>
+</body>
+</html>

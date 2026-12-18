@@ -13,4 +13,9 @@
 !evals/fixtures/detection.json
 !evals/fixtures/recovery.json
 !evals/fixtures/outcomes.json
+!site/
+!site/index.html
+!site/styles.css
+!site/replay.js
+!site/fixture.json
 **/__pycache__
