@@ -36,6 +36,7 @@ def main() -> None:
     investigation.add_argument("incident_id", type=int)
     investigation.add_argument("--mode", choices=["fixture", "live"], default="fixture")
     investigation.add_argument("--model", default=DEFAULT_MODEL)
+    investigation.add_argument("--repropose", action="store_true")
     work = commands.add_parser("work", help="Process an authorized incident")
     work.add_argument("incident_id", type=int)
     commands.add_parser("worker-loop", help="Process pending demo incidents")
@@ -60,7 +61,8 @@ def main() -> None:
                 parser.error("live investigation requires OPENAI_API_KEY")
             model = args.model if args.mode == "live" else None
             diagnosis = asyncio.run(investigate_incident(args.incident_id, model))
-            store_diagnosis(args.incident_id, diagnosis)
+            store_diagnosis(args.incident_id, diagnosis, repropose=args.repropose,
+                            require_new=args.mode == "live")
             print(diagnosis.model_dump_json())
         elif args.command == "work":
             execute_approved(args.incident_id)

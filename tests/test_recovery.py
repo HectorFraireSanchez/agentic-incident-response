@@ -45,6 +45,12 @@ def test_verified_recovery_and_failed_recovery_are_persisted(
         view = client.get(f"/incidents/{incident}").text
         assert ("needs_review" if critical_failure else "resolved") in view
         assert ("9/10" if critical_failure else "10/10") in view
+        audit = client.get(f"/incidents/{incident}/audit")
+        assert audit.status_code == 200
+        record = audit.json()
+        assert record["proposals"][0]["actor"] == "local-operator"
+        assert record["proposals"][0]["receipt"]["target_revision"] == "support-v1"
+        assert len(record["verification"][0]["result"]["results"]) == 10
 
     with psycopg.connect(release_database) as db:
         rows = db.execute("SELECT batch_number, result->>'passed' FROM incident_verification "

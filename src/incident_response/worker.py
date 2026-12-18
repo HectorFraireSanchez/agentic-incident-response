@@ -25,6 +25,7 @@ class AuthorizedAction(BaseModel):
     expected_revision: str
     target_revision: str
     expires_at: datetime
+    expected_activation: datetime | None
 
 
 def initialize_actions() -> None:
@@ -42,7 +43,7 @@ def claim_approved(incident_id: int) -> AuthorizedAction | None:
             return None
         proposal = db.execute(
             """SELECT p.proposal_id, p.expected_revision, p.target_revision,
-                      d.expires_at, d.expires_at > clock_timestamp()
+                      d.expires_at, d.expires_at > clock_timestamp(), p.expected_activation
                FROM incident_proposals p JOIN incident_decisions d USING (proposal_id)
                WHERE p.incident_id = %s AND d.decision = 'approve'
                  AND d.actor = 'local-operator'
@@ -51,8 +52,8 @@ def claim_approved(incident_id: int) -> AuthorizedAction | None:
         ).fetchone()
         if proposal is None:
             return None
-        proposal_id, expected, target, expires_at, valid = proposal
-        if not valid:
+        proposal_id, expected, target, expires_at, valid, activation = proposal
+        if not valid or activation is None:
             transition(db, incident_id, "needs_review", "approval_expired", {"proposal_id": proposal_id})
             return None
         action_id = uuid4().hex
@@ -63,7 +64,8 @@ def claim_approved(incident_id: int) -> AuthorizedAction | None:
         transition(db, incident_id, "executing", "rollback_started",
                    {"action_id": action_id, "proposal_id": proposal_id})
         return AuthorizedAction(action_id=action_id, expected_revision=expected,
-                                target_revision=target, expires_at=expires_at)
+                                target_revision=target, expires_at=expires_at,
+                                expected_activation=activation)
 
 
 def finish_action(
@@ -92,7 +94,8 @@ def finish_action(
 def pending_action(incident_id: int) -> AuthorizedAction | None:
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as db:
         row = db.execute(
-            """SELECT a.action_id, p.expected_revision, p.target_revision, d.expires_at
+            """SELECT a.action_id, p.expected_revision, p.target_revision, d.expires_at,
+                      p.expected_activation
                FROM incidents i JOIN incident_proposals p USING (incident_id)
                JOIN incident_actions a USING (proposal_id) JOIN incident_decisions d USING (proposal_id)
                WHERE i.incident_id = %s AND i.status = 'executing' AND a.receipt IS NULL
@@ -101,9 +104,9 @@ def pending_action(incident_id: int) -> AuthorizedAction | None:
         ).fetchone()
     if row is None:
         return None
-    action_id, expected, target, expiry = row
+    action_id, expected, target, expiry, activation = row
     return AuthorizedAction(action_id=action_id, expected_revision=expected,
-                            target_revision=target, expires_at=expiry)
+                            target_revision=target, expires_at=expiry, expected_activation=activation)
 
 
 def execute_approved(incident_id: int) -> None:
@@ -113,8 +116,11 @@ def execute_approved(incident_id: int) -> None:
     try:
         receipt = read_receipt(action.action_id)
         if receipt is None:
+            if action.expected_activation is None:
+                raise RollbackConflict("Approval has no recorded release activation")
             receipt = apply_rollback(action.action_id, action.expected_revision, action.target_revision,
-                                     expires_at=action.expires_at)
+                                     expires_at=action.expires_at,
+                                     expected_activation=action.expected_activation)
         elif (receipt.expected_revision, receipt.target_revision) != (
             action.expected_revision, action.target_revision
         ):

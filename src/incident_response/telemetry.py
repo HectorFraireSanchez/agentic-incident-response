@@ -8,10 +8,12 @@ import psycopg
 from opentelemetry import trace
 from pydantic import BaseModel
 
+from demo_app.api import policy_snapshots
 from incident_response.evidence import read_incident_evidence
 
 _EVENT_KINDS = {
     "proposal_created", "diagnosis_escalated", "decision_recorded", "approval_expired",
+    "approval_revision_changed",
     "rollback_started", "rollback_recorded", "rollback_conflict",
     "revision_changed_after_rollback", "verification_recorded",
 }
@@ -36,6 +38,8 @@ class TraceStep(BaseModel):
     cause: str | None = None
     decision: str | None = None
     evidence_ids: list[str] | None = None
+    snapshot: str | None = None
+    source_id: str | None = None
 
 
 class IncidentTrace(BaseModel):
@@ -100,7 +104,7 @@ def _workflow_step(
         passed_count=_safe_int(details.get("passed_count"), 0, 10),
         batch_number=_safe_int(details.get("batch_number"), 1, 2),
         disposition=_known_string(details.get("disposition"), {"rollback", "escalate"}),
-        cause=_known_string(details.get("cause"), {"stale_snapshot", "unknown"}),
+        cause=_known_string(details.get("cause"), {"stale_snapshot", "unknown", "unavailable"}),
         decision=_known_string(details.get("decision"), {"approve", "reject"}),
         evidence_ids=[v for v in cited if isinstance(v, str) and v in evidence_ids]
         if isinstance(cited, list) else None,
@@ -133,10 +137,13 @@ def read_incident_trace(incident_id: int) -> IncidentTrace | None:
                   evidence_id=probe.evidence_id, probe_id=probe.probe_id, passed=probe.passed)
         for probe in evidence.probes
     )
+    snapshots = policy_snapshots()
+    sources = {answer.source_id for snapshot in snapshots.values() for answer in snapshot.values()}
     steps.extend(
         TraceStep(incident_id=incident_id, stage="retrieval", occurred_at=item.retrieved_at,
                   evidence_id=item.evidence_id, request_id=item.request_id, probe_id=item.probe_id,
-                  revision=item.served_revision)
+                  revision=item.served_revision, snapshot=_known_string(item.snapshot, set(snapshots)),
+                  source_id=_known_string(item.source_id, sources))
         for item in evidence.retrieval
     )
     evidence_ids = {item.evidence_id for item in evidence.releases}

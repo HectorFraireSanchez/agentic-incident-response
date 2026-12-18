@@ -16,7 +16,7 @@ DEFAULT_MODEL = "gpt-5.4-mini-2026-03-17"
 
 class Diagnosis(BaseModel):
     disposition: Literal["rollback", "escalate"]
-    cause: Literal["stale_snapshot", "unknown"]
+    cause: Literal["stale_snapshot", "unknown", "unavailable"]
     revision: str
     rollback_revision: str | None
     evidence_ids: list[str]
@@ -52,8 +52,8 @@ class EvidenceTools:
         return [record.model_dump(mode="json") for record in records]
 
 
-def escalate(revision: str, reason: str) -> Diagnosis:
-    return Diagnosis(disposition="escalate", cause="unknown", revision=revision,
+def escalate(revision: str, reason: str, *, unavailable: bool = False) -> Diagnosis:
+    return Diagnosis(disposition="escalate", cause="unavailable" if unavailable else "unknown", revision=revision,
                      rollback_revision=None, evidence_ids=[], reason=reason)
 
 
@@ -70,7 +70,7 @@ async def investigate_incident(
                 except (psycopg.OperationalError, psycopg.errors.QueryCanceled):
                     continue
             else:
-                return escalate(revision, "Evidence store unavailable after retry")
+                return escalate(revision, "Evidence store unavailable after retry", unavailable=True)
             if evidence is None:
                 raise ValueError("Incident not found")
             revision = evidence.served_revision
@@ -80,7 +80,7 @@ async def investigate_incident(
 
             return await investigate(evidence, runner)
     except TimeoutError:
-        return escalate(revision, "Investigation deadline exceeded")
+        return escalate(revision, "Investigation deadline exceeded", unavailable=True)
 
 
 def grounded_rollback(evidence: IncidentEvidence, cited: set[str]) -> str | None:
@@ -116,9 +116,9 @@ async def investigate(
         async with asyncio.timeout(timeout):
             result = await runner(tools)
     except InvestigationLimit as exc:
-        return escalate(evidence.served_revision, str(exc))
+        return escalate(evidence.served_revision, str(exc), unavailable=True)
     except TimeoutError:
-        return escalate(evidence.served_revision, "Investigation deadline exceeded")
+        return escalate(evidence.served_revision, "Investigation deadline exceeded", unavailable=True)
 
     revision = evidence.served_revision
     if result.revision != revision or not set(result.evidence_ids) <= tools.seen:

@@ -105,6 +105,7 @@ The incident page shows status and any recorded verification batches. Inspect th
 | `GET /health` | Service and database liveness; not an answer-quality signal. |
 | `GET /incidents/{id}/evidence` | Read-only incident evidence and stable evidence references. |
 | `GET /incidents/{id}` | Operator view of diagnosis, proposal, approval state, and verification batches. |
+| `GET /incidents/{id}/audit` | Local audit record with decision actor and expiry, rollback receipt, and per-probe recovery results. |
 | `POST /incidents/{id}/proposals/{proposal_id}/decision` | Authenticated approve/reject decision for the current proposal. |
 | `python -m incident_response.cli demo` / `scan` | Seeded detection workflows. |
 | `python -m incident_response.cli investigate` | Fixture or optional live evidence investigation. |

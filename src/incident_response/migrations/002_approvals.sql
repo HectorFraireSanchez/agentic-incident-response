@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS incident_decisions (
     CHECK ((decision = 'approve') = (expires_at IS NOT NULL))
 );
 
+ALTER TABLE incident_proposals ADD COLUMN IF NOT EXISTS expected_activation timestamptz;
+
 CREATE TABLE IF NOT EXISTS incident_events (
     event_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     incident_id bigint NOT NULL REFERENCES incidents (incident_id),

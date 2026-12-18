@@ -25,8 +25,7 @@ def test_only_current_approved_rollback_can_change_release(
     headers = {"Authorization": "Bearer fixture-operator"}
     with TestClient(app) as client:
         with psycopg.connect(release_database) as db:
-            db.execute("UPDATE demo_active_release SET revision = %s",
-                       ("support-v3" if case == "stale" else "support-v2",))
+            db.execute("UPDATE demo_active_release SET revision = 'support-v2'")
         incident, proposal = seed_proposal(release_database)
         if case != "undecided":
             response = client.post(
@@ -37,6 +36,9 @@ def test_only_current_approved_rollback_can_change_release(
         if case == "expired":
             with psycopg.connect(release_database) as db:
                 db.execute("UPDATE incident_decisions SET expires_at = clock_timestamp() - interval '1 second'")
+        if case == "stale":
+            with psycopg.connect(release_database) as db:
+                db.execute("UPDATE demo_active_release SET revision = 'support-v3'")
 
         execute_approved(incident)
 
@@ -52,3 +54,25 @@ def test_only_current_approved_rollback_can_change_release(
             assert len(receipts) == 1
         else:
             assert receipts == []
+
+
+def test_old_approval_cannot_rollback_a_new_activation_of_the_same_revision(
+    release_database, monkeypatch,
+):
+    monkeypatch.setenv("OPERATOR_TOKEN", "fixture-operator")
+    with TestClient(app) as client:
+        with psycopg.connect(release_database) as db:
+            db.execute("UPDATE demo_active_release SET revision = 'support-v2'")
+        incident, proposal = seed_proposal(release_database)
+        assert client.post(
+            f"/incidents/{incident}/proposals/{proposal}/decision",
+            data={"decision": "approve", "credential": "fixture-operator"},
+        ).status_code == 200
+        with psycopg.connect(release_database) as db:
+            db.execute("UPDATE demo_active_release SET revision = 'support-v1'")
+            db.execute("UPDATE demo_active_release SET revision = 'support-v2'")
+        execute_approved(incident)
+    assert active_release()[0] == "support-v2"
+    with psycopg.connect(release_database) as db:
+        assert db.execute("SELECT status FROM incidents").fetchone() == ("needs_review",)
+        assert db.execute("SELECT count(*) FROM demo_rollback_receipts").fetchone() == (0,)

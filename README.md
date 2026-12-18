@@ -4,7 +4,7 @@ An incident-response workflow for an AI application that keeps returning HTTP 20
 
 The repository uses a local synthetic support-policy service. The default fixture runs without a model API key. The live investigation mode is optional and requires `OPENAI_API_KEY`.
 
-## Try the local fixture
+## Run locally
 
 Requirements: Docker Compose and Git. From a clean checkout:
 
@@ -24,7 +24,7 @@ docker compose exec platform python -m incident_response.cli scan
 
 The demo command first probes the healthy release and then activates the stale release. It prints scan results as JSON; the scan returns an incident ID when the probes detect the regression. Open `http://127.0.0.1:8000/incidents/<incident_id>` for the operator view and `http://127.0.0.1:8000/incidents/<incident_id>/evidence` for release, probe, and retrieval evidence. The fixture operator credential defaults to `local-fixture-operator`; see the [operator and integration guide](docs/operator-guide.md) before approving a state change.
 
-The [fixture benchmark report](docs/benchmark-results.md) documents all 50 deterministic benchmark runs, including a healthy deployment, ambiguous evidence, an unrelated regression, and a rollback whose recovery check fails. The [raw run data](docs/benchmark-fixture-results.json) is available for inspection. These are synthetic fixture results, not live-model results.
+The [fixture benchmark report](docs/benchmark-results.md) documents all 50 deterministic benchmark runs, including a healthy deployment, ambiguous evidence, an unrelated regression, and a rollback whose recovery check fails. The [raw fixture run data](docs/benchmark-fixture-results.json) is available for inspection.
 
 ## Replay
 

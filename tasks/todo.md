@@ -161,7 +161,7 @@ Run focused Python commands from the project environment with the fixture stack 
 ### Task 17 · Host the interactive replay
 
 - [ ] **Acceptance** A reviewer can step through the recorded timeline and inspect evidence and outcomes. The published site works with static assets and offers a link to the local reproduction instructions.
-- [ ] **Verification** Open the deployed URL in a fresh browser session and step through the incident without credentials or a local backend.
+- [ ] **Verification** The static replay passed local Chromium keyboard and mobile checks. A deployed URL awaits an actual live capture and publication approval.
 - **Dependencies** Task 16
 - **Likely files** `site/index.html`, `site/replay.js`, `site/styles.css`, `.github/workflows/replay.yml`
 - **Estimated scope** Medium
@@ -169,7 +169,7 @@ Run focused Python commands from the project environment with the fixture stack 
 ### Task 18 · Package the interview evidence
 
 - [ ] **Acceptance** Publish reproducible setup, an integration and operator guide, a Mermaid sequence diagram, benchmark results, and one real debugging narrative. Link the public replay and describe personal design and review contributions.
-- [ ] **Verification** Reproduce from a clean checkout without a model key. Walk through the published case study and confirm every result links to supporting evidence.
+- [ ] **Verification** The README, operator guide, and case study are ready locally. A clean Git snapshot built and passed the credential-free suite. Hosted links and personal-contribution review await publication.
 - **Dependencies** Task 15, Task 17
 - **Likely files** `README.md`, `docs/operator-guide.md`, `docs/case-study.md`
 - **Estimated scope** Medium

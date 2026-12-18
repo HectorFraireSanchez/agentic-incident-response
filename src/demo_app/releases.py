@@ -62,7 +62,8 @@ def read_receipt(action_id: str) -> RollbackReceipt | None:
 
 
 def apply_rollback(
-    action_id: str, expected_revision: str, target_revision: str, *, expires_at: datetime
+    action_id: str, expected_revision: str, target_revision: str, *, expires_at: datetime,
+    expected_activation: datetime | None = None,
 ) -> RollbackReceipt:
     """Apply a worker-authorized rollback to the seeded predecessor, at most once."""
     if not action_id.strip() or expires_at.utcoffset() is None:
@@ -89,8 +90,9 @@ def apply_rollback(
               AND release.revision = active.revision
               AND release.previous_revision = %s
               AND clock_timestamp() < %s
+              AND (%s::timestamptz IS NULL OR active.activated_at = %s)
             """,
-            (expected_revision, target_revision, expires_at),
+            (expected_revision, target_revision, expires_at, expected_activation, expected_activation),
         )
         if updated.rowcount != 1:
             raise RollbackConflict("Approval expired or release pair is no longer applicable")

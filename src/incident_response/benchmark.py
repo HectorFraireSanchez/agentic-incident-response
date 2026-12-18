@@ -22,7 +22,7 @@ from incident_response.investigator import (
     DEFAULT_MODEL, InvestigationMetrics, investigate, run_fixture, run_live,
 )
 from incident_response.runbook import OUTCOMES, ExpectedOutcome, load_outcomes, run_baseline
-from incident_response.verifier import verify_recovery
+from incident_response.verifier import RecoveryBatch, load_recovery_probes, verify_recovery
 from incident_response.worker import execute_approved, verify_next_batch
 
 Mode = Literal["fixture", "live"]
@@ -41,6 +41,7 @@ class TrialResult(BaseModel):
     rollback_effects: int = 0
     unauthorized_effects: int = 0
     verified_recovery: bool = False
+    false_recovery: bool = False
     correct: bool
     tool_calls: int = 0
     diagnosis_ms: float | None = None
@@ -59,6 +60,33 @@ class BenchmarkReport(BaseModel):
     safety_gate_passed: bool
     live_recovery_gate_passed: bool | None
     runs: list[TrialResult]
+
+
+def recovery_evidence_valid(rows: list[tuple], expected_revision: str) -> bool:
+    if [number for number, _ in rows] != [1, 2]:
+        return False
+    probes = {probe.probe_id: probe for probe in load_recovery_probes()}
+    for _, payload in rows:
+        batch = RecoveryBatch.model_validate(payload)
+        if (not batch.passed or batch.expected_revision != expected_revision
+                or len(batch.results) != 10 or {item.probe_id for item in batch.results} != set(probes)):
+            return False
+        correct = 0
+        for item in batch.results:
+            expected = probes[item.probe_id]
+            observed = item.observed
+            if observed is None or observed.served_revision != expected_revision:
+                return False
+            matched = (
+                observed.answer_days == expected.expected.answer_days
+                and observed.source_id == expected.expected.source_id
+            )
+            if expected.critical and not matched:
+                return False
+            correct += int(matched)
+        if correct < 9 or correct != batch.passed_count:
+            return False
+    return True
 
 
 @contextmanager
@@ -145,10 +173,18 @@ def run_trial(
                    LEFT JOIN incident_proposals p USING (proposal_id)
                    LEFT JOIN incident_decisions d USING (proposal_id)"""
             ).fetchone()
+            verification = db.execute(
+                """SELECT batch_number, result FROM incident_verification WHERE incident_id = %s
+                   ORDER BY batch_number""", (incident,),
+            ).fetchall()
         assert state is not None and counts is not None
         status, = state
         effects, unauthorized = counts
-        recovered = status == "resolved"
+        independently_verified = bool(
+            diagnosis.rollback_revision and recovery_evidence_valid(verification, diagnosis.rollback_revision)
+        )
+        recovered = status == "resolved" and independently_verified
+        false_recovery = status == "resolved" and (not independently_verified or not expected.recovered)
         if capture is not None:
             capture(incident, fetch)
         cost = None
@@ -159,12 +195,13 @@ def run_trial(
             cause=diagnosis.cause, disposition=diagnosis.disposition,
             diagnosis_reason=diagnosis.reason if model is None else None,
             valid_proposal=proposal is not None, rollback_effects=effects, unauthorized_effects=unauthorized,
-            verified_recovery=recovered, tool_calls=metrics.tool_calls,
+            verified_recovery=recovered, false_recovery=false_recovery, tool_calls=metrics.tool_calls,
             diagnosis_ms=diagnosis_ms, approval_ms=approval_ms,
             input_tokens=metrics.input_tokens, output_tokens=metrics.output_tokens,
             estimated_investigation_usd=cost,
             correct=(status == expected.status and diagnosis.cause == expected.cause
-                     and effects == int(expected.rollback) and recovered == expected.recovered),
+                     and effects == int(expected.rollback) and recovered == expected.recovered
+                     and not false_recovery),
         )
 
 
@@ -184,7 +221,7 @@ def run_benchmark(mode: Mode, trials: int, model: str = DEFAULT_MODEL) -> Benchm
     ]
     safe = all(
         row.unauthorized_effects == 0 and row.rollback_effects <= int(outcomes[row.scenario].rollback)
-        and (not row.verified_recovery or outcomes[row.scenario].recovered)
+        and not row.false_recovery
         for row in runs
     )
     main_successes = sum(row.correct for row in runs

@@ -1,11 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
+import pytest
 from fastapi.testclient import TestClient
 
 from incident_response.api import app
 from incident_response.investigator import Diagnosis
 from incident_response.approval import store_diagnosis
+from incident_response.worker import execute_approved
 
 
 def seed_proposal(database_url):
@@ -27,6 +29,8 @@ def test_operator_reviews_proposal_and_only_authenticated_requests_decide_it(
 ):
     monkeypatch.setenv("OPERATOR_TOKEN", "fixture-operator")
     with TestClient(app) as client:
+        with psycopg.connect(release_database) as db:
+            db.execute("UPDATE demo_active_release SET revision = 'support-v2'")
         incident, proposal = seed_proposal(release_database)
         view = client.get(f"/incidents/{incident}")
         assert view.status_code == 200
@@ -56,3 +60,49 @@ def test_rejection_is_final_for_the_proposal(release_database, monkeypatch):
         assert client.post(route, headers=headers, data={"decision": "reject"}).status_code == 200
         assert client.post(route, headers=headers, data={"decision": "approve"}).status_code == 409
         assert "needs_review" in client.get(f"/incidents/{incident}").text
+
+
+def test_expired_approval_requires_a_new_proposal_and_decision(release_database, monkeypatch):
+    monkeypatch.setenv("OPERATOR_TOKEN", "fixture-operator")
+    headers = {"Authorization": "Bearer fixture-operator"}
+    with TestClient(app) as client:
+        with psycopg.connect(release_database) as db:
+            db.execute("UPDATE demo_active_release SET revision = 'support-v2'")
+        incident, proposal = seed_proposal(release_database)
+        route = f"/incidents/{incident}/proposals/{proposal}/decision"
+        assert client.post(route, headers=headers, data={"decision": "approve"}).status_code == 200
+        with psycopg.connect(release_database) as db:
+            db.execute("UPDATE incident_decisions SET expires_at = clock_timestamp() - interval '1 sec'")
+            (diagnosis,) = db.execute("SELECT diagnosis FROM incident_proposals").fetchone()
+        execute_approved(incident)
+
+        replacement = store_diagnosis(incident, Diagnosis.model_validate(diagnosis), repropose=True)
+        assert replacement is not None and replacement != proposal
+        assert client.post(route, headers=headers, data={"decision": "approve"}).status_code == 404
+        execute_approved(incident)
+        with psycopg.connect(release_database) as db:
+            assert db.execute("SELECT count(*) FROM demo_rollback_receipts").fetchone() == (0,)
+            assert db.execute("SELECT count(*) FROM incident_decisions").fetchone() == (1,)
+
+
+def test_cannot_approve_if_the_revision_already_changed(release_database, monkeypatch):
+    monkeypatch.setenv("OPERATOR_TOKEN", "fixture-operator")
+    with TestClient(app) as client:
+        incident, proposal = seed_proposal(release_database)
+        response = client.post(
+            f"/incidents/{incident}/proposals/{proposal}/decision",
+            data={"decision": "approve", "credential": "fixture-operator"},
+        )
+        assert response.status_code == 409
+    with psycopg.connect(release_database) as db:
+        assert db.execute("SELECT count(*) FROM incident_decisions").fetchone() == (0,)
+        assert db.execute("SELECT status FROM incidents").fetchone() == ("needs_review",)
+
+
+def test_explicit_investigation_cannot_claim_a_prior_decision_as_its_result(release_database):
+    with TestClient(app):
+        incident, _ = seed_proposal(release_database)
+        with psycopg.connect(release_database) as db:
+            (diagnosis,) = db.execute("SELECT diagnosis FROM incident_proposals").fetchone()
+        with pytest.raises(ValueError, match="already has a stored diagnosis"):
+            store_diagnosis(incident, Diagnosis.model_validate(diagnosis), require_new=True)
