@@ -8,6 +8,7 @@ from urllib.request import Request, urlopen
 import psycopg
 
 from demo_app.api import ServedAnswer
+from incident_response.approval import store_diagnosis
 from incident_response.detector import scan_quality
 from incident_response.investigator import DEFAULT_MODEL, investigate_incident
 
@@ -61,7 +62,9 @@ def main() -> None:
             if args.mode == "live" and not os.getenv("OPENAI_API_KEY"):
                 parser.error("live investigation requires OPENAI_API_KEY")
             model = args.model if args.mode == "live" else None
-            print(asyncio.run(investigate_incident(args.incident_id, model)).model_dump_json())
+            diagnosis = asyncio.run(investigate_incident(args.incident_id, model))
+            store_diagnosis(args.incident_id, diagnosis)
+            print(diagnosis.model_dump_json())
     except (URLError, psycopg.Error, ValueError) as exc:
         parser.exit(1, f"Quality scan failed: {exc}\n")
 

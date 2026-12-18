@@ -19,6 +19,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://fixture:fixture-only@db:5432/incident_response
+      OPERATOR_TOKEN: ${OPERATOR_TOKEN:-local-fixture-operator}
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

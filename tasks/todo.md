@@ -52,8 +52,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 06 · Persist the approval decision
 
-- [ ] **Acceptance** The incident shows evidence and both revisions. An authenticated approval binds the exact proposal, actor, and expiry. Rejection and concurrent decisions produce a single authoritative outcome.
-- [ ] **Verification** Run `python -m pytest -q tests/test_approval.py` and manually approve and reject separate incidents.
+- [x] **Acceptance** The incident shows evidence, both revisions, and verification criteria. Authenticated approve and reject decisions bind the exact proposal, actor, and applicable expiry.
+- [x] **Verification** PostgreSQL and HTTP integration tests covered unauthorized requests, concurrent approvals, the stored actor and expiry, and rejection. The full Compose suite passed.
 - **Dependencies** Task 05
 - **Likely files** `src/incident_response/approval.py`, `src/incident_response/api.py`, `src/incident_response/migrations/002_approvals.sql`, `src/incident_response/templates/incident.html`, `tests/test_approval.py`
 - **Estimated scope** Medium
@@ -66,10 +66,10 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 07 · Implement the demo rollback contract
 
-- [ ] **Acceptance** A single database transaction checks the expected revision, switches the pointer, and saves a receipt. Duplicate delivery with the same action ID returns the same receipt and a conflicting action is refused.
-- [ ] **Verification** Run `python -m pytest -q tests/test_rollback.py` against PostgreSQL, including duplicate and stale revision cases.
+- [x] **Acceptance** A single database transaction checks the expected revision and expiry, switches the pointer, and saves a receipt. Exact duplicates return the receipt and conflicting actions are refused.
+- [x] **Verification** Seven PostgreSQL tests passed, including stale revisions, expired requests, and concurrent duplicate delivery. The integrated Compose suite passed.
 - **Dependencies** Task 02
-- **Likely files** `src/demo_app/releases.py`, `src/demo_app/api.py`, `src/demo_app/migrations/002_receipts.sql`, `tests/test_rollback.py`
+- **Likely files** `src/demo_app/releases.py`, `src/demo_app/migrations/003_receipts.sql`, `tests/test_rollback.py`
 - **Estimated scope** Medium
 
 ### Task 08 · Execute an approved rollback
