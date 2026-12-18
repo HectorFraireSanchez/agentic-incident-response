@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, TypeAdapter
 
 from demo_app.releases import active_release
+from demo_app.retrieval import RetrievalTrace, record_retrieval, retrieval_snapshot
 
 router = APIRouter(prefix="/demo", tags=["Synthetic support app"])
 FIXTURE = Path(__file__).resolve().parents[2] / "evals/fixtures/support_policy.json"
@@ -14,6 +15,7 @@ FIXTURE = Path(__file__).resolve().parents[2] / "evals/fixtures/support_policy.j
 
 class Question(BaseModel):
     question: str = Field(min_length=1)
+    include_retrieval: bool = False
 
 
 class PolicyAnswer(BaseModel):
@@ -23,6 +25,7 @@ class PolicyAnswer(BaseModel):
 
 class ServedAnswer(PolicyAnswer):
     served_revision: str
+    retrieval: RetrievalTrace | None = None
 
 
 @lru_cache(maxsize=1)
@@ -32,7 +35,7 @@ def policy_snapshots() -> dict[str, dict[str, PolicyAnswer]]:
     )
 
 
-@router.post("/answer", response_model=ServedAnswer)
+@router.post("/answer", response_model=ServedAnswer, response_model_exclude_none=True)
 def answer(request: Question) -> ServedAnswer:
     try:
         release = active_release()
@@ -42,12 +45,19 @@ def answer(request: Question) -> ServedAnswer:
     if release is None:
         raise HTTPException(status_code=503, detail="No active release")
 
-    revision, snapshot = release
-    policy = policy_snapshots()[snapshot]
-    result = policy.get(request.question.strip().casefold())
+    revision, declared_snapshot = release
+    snapshot = retrieval_snapshot(revision, declared_snapshot)
+    question = request.question.strip().casefold()
+    result = policy_snapshots()[snapshot].get(question)
     if result is None:
         raise HTTPException(status_code=404, detail="Unknown support question")
 
+    citation = policy_snapshots()[declared_snapshot][question].source_id
     return ServedAnswer(
-        answer_days=result.answer_days, source_id=result.source_id, served_revision=revision
+        answer_days=result.answer_days,
+        source_id=citation,
+        served_revision=revision,
+        retrieval=record_retrieval(revision, snapshot, result.source_id)
+        if request.include_retrieval
+        else None,
     )

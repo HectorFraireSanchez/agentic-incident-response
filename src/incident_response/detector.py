@@ -76,7 +76,7 @@ def record_incident(occurrence: str, revision: str, results: list[ProbeResult]) 
             ON CONFLICT (occurrence) DO NOTHING
             RETURNING incident_id
             """,
-            (occurrence, revision, Jsonb([result.model_dump() for result in results])),
+            (occurrence, revision, Jsonb([result.model_dump(mode="json") for result in results])),
         ).fetchone()
         if inserted is not None:
             return inserted[0]

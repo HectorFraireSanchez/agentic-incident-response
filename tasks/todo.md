@@ -36,8 +36,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 04 · Expose investigation evidence
 
-- [ ] **Acceptance** Incident-scoped tools provide bounded release, probe, and request-level retrieval records with stable IDs. In the ambiguous variant the stale source is visible in retrieval evidence.
-- [ ] **Verification** Run `python -m pytest -q tests/test_evidence.py` and inspect evidence for both stale-snapshot variants.
+- [x] **Acceptance** The read-only evidence endpoint exposes incident-scoped release metadata, probe results, and request-level retrieval records with stable IDs. The ambiguous release declares the current snapshot while the refund request trace identifies the archived source.
+- [x] **Verification** All eight tests passed in Compose. Both fixture variants returned persisted evidence, and repeated reads returned the same IDs and records.
 - **Dependencies** Task 03
 - **Likely files** `src/demo_app/retrieval.py`, `src/incident_response/evidence.py`, `src/incident_response/contracts.py`, `tests/test_evidence.py`
 - **Estimated scope** Medium

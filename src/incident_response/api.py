@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException
 from demo_app.api import router as demo_router
 from demo_app.releases import initialize_releases
 from incident_response.detector import initialize_incidents
+from incident_response.evidence import router as evidence_router
 
 
 @asynccontextmanager
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Agentic Incident Response", lifespan=lifespan)
 app.include_router(demo_router)
+app.include_router(evidence_router)
 
 
 @app.get("/health")

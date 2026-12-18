@@ -3,12 +3,13 @@ from pathlib import Path
 
 import psycopg
 
-MIGRATION = Path(__file__).with_name("migrations") / "001_releases.sql"
+MIGRATIONS = Path(__file__).with_name("migrations")
 
 
 def initialize_releases() -> None:
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as connection:
-        connection.execute(MIGRATION.read_text(encoding="utf-8"))
+        for name in ("001_releases.sql", "002_release_evidence.sql"):
+            connection.execute((MIGRATIONS / name).read_text(encoding="utf-8"))
 
 
 def active_release() -> tuple[str, str] | None:

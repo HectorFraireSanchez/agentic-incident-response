@@ -19,6 +19,8 @@ The synthetic support endpoint is `POST /demo/answer`. Submit a JSON object with
 
 Run `docker compose exec platform python -m incident_response.cli demo --scenario stale-snapshot` to scan both seeded revisions. This local fixture command leaves the demo app on the stale revision. Run `docker compose exec platform python -m incident_response.cli scan` to rescan the same occurrence and retrieve its existing incident ID.
 
+Run the demo with `--scenario ambiguous-snapshot` to reproduce a release whose declared snapshot stays current while retrieval serves archived answers. Read `GET /incidents/{incident_id}/evidence` to inspect the observed release and its predecessor, ten probe results, and their captured retrieval records. Use `demo --scenario stale-snapshot --occurrence fresh-evidence` to capture a separate run if the original incident predates retrieval capture.
+
 ## Review and state changes
 
 Hector owns design decisions and merge review, including AI-assisted changes. Record the verification evidence and any known limitations.
