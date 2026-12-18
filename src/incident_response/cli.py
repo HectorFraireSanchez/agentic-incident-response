@@ -1,4 +1,5 @@
 import argparse
+import asyncio
 import json
 import os
 from urllib.error import URLError
@@ -8,6 +9,7 @@ import psycopg
 
 from demo_app.api import ServedAnswer
 from incident_response.detector import scan_quality
+from incident_response.investigator import DEFAULT_MODEL, investigate_incident
 
 ANSWER_URL = "http://127.0.0.1:8000/demo/answer"
 DEFAULT_OCCURRENCE = "stale-snapshot"
@@ -40,6 +42,10 @@ def main() -> None:
     demo.add_argument("--occurrence", help="Use a new occurrence ID to record fresh evidence")
     scan = commands.add_parser("scan", help="Scan the currently served release")
     scan.add_argument("--occurrence", default=DEFAULT_OCCURRENCE)
+    investigation = commands.add_parser("investigate", help="Diagnose a recorded incident")
+    investigation.add_argument("incident_id", type=int)
+    investigation.add_argument("--mode", choices=["fixture", "live"], default="fixture")
+    investigation.add_argument("--model", default=DEFAULT_MODEL)
     args = parser.parse_args()
 
     try:
@@ -49,8 +55,13 @@ def main() -> None:
             print(scan_quality(occurrence, fetch_answer).model_dump_json())
             select_fixture_revision(SCENARIO_REVISIONS[args.scenario])
             print(scan_quality(occurrence, fetch_answer).model_dump_json())
-        else:
+        elif args.command == "scan":
             print(scan_quality(args.occurrence, fetch_answer).model_dump_json())
+        else:
+            if args.mode == "live" and not os.getenv("OPENAI_API_KEY"):
+                parser.error("live investigation requires OPENAI_API_KEY")
+            model = args.model if args.mode == "live" else None
+            print(asyncio.run(investigate_incident(args.incident_id, model)).model_dump_json())
     except (URLError, psycopg.Error, ValueError) as exc:
         parser.exit(1, f"Quality scan failed: {exc}\n")
 

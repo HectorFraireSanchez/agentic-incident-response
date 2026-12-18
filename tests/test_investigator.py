@@ -1,0 +1,62 @@
+import asyncio
+from datetime import UTC, datetime
+
+from incident_response.contracts import IncidentEvidence, ReleaseEvidence, RetrievalEvidence
+from incident_response.investigator import Diagnosis, investigate, run_fixture
+
+
+def evidence():
+    return IncidentEvidence(
+        incident_id=1,
+        served_revision="support-v3",
+        opened_at=datetime.now(UTC),
+        releases=[
+            ReleaseEvidence(evidence_id="active", served_revision="support-v3",
+                            declared_snapshot="current", previous_revision="support-v1"),
+            ReleaseEvidence(evidence_id="prior", served_revision="support-v1",
+                            declared_snapshot="current", previous_revision=None),
+        ],
+        probes=[],
+        retrieval=[
+            RetrievalEvidence(evidence_id="retrieval", probe_id="refund", request_id="request-1",
+                              source_id="refund-policy-archive", snapshot="stale",
+                              served_revision="support-v3", retrieved_at=datetime.now(UTC))
+        ],
+    )
+
+
+def test_fixture_investigator_uses_request_evidence_for_ambiguous_release():
+    result = asyncio.run(investigate(evidence(), run_fixture))
+
+    assert result.disposition == "rollback"
+    assert result.rollback_revision == "support-v1"
+    assert "retrieval" in result.evidence_ids
+
+
+def test_investigator_rejects_citations_outside_incident():
+    async def forged(tools):
+        tools.read("releases")
+        return Diagnosis(disposition="rollback", cause="stale_snapshot",
+                         revision="support-v3", rollback_revision="support-v1",
+                         evidence_ids=["other-incident"], reason="Unverified")
+
+    result = asyncio.run(investigate(evidence(), forged))
+    assert result.disposition == "escalate"
+    assert result.rollback_revision is None
+
+
+def test_investigation_escalates_when_tool_budget_is_exhausted():
+    async def looping(tools):
+        for _ in range(9):
+            tools.read("releases")
+        raise AssertionError("The ninth call should be blocked")
+
+    assert asyncio.run(investigate(evidence(), looping)).disposition == "escalate"
+
+
+def test_investigation_escalates_when_deadline_expires():
+    async def slow(tools):
+        await asyncio.sleep(1)
+        raise AssertionError("The investigation should time out")
+
+    assert asyncio.run(investigate(evidence(), slow, timeout=0.01)).disposition == "escalate"

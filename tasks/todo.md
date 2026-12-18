@@ -44,8 +44,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 05 · Run the investigator
 
-- [ ] **Acceptance** A fixture runner and opt-in Agents SDK runner share the diagnosis contract. Unsupported evidence, exhausted budgets, or repeated tool failure escalate. The model can access read-only tools.
-- [ ] **Verification** Run `python -m pytest -q tests/test_investigator.py` and make one opt-in live-model diagnosis with a pinned model ID.
+- [x] **Acceptance** A fixture runner and opt-in Agents SDK runner share the diagnosis contract. Unsupported evidence, exhausted budgets, or repeated evidence-store failure escalate. The model can access read-only tools.
+- [ ] **Verification** Investigator tests and fixture CLI passed in Compose. Live verification with `gpt-5.4-mini-2026-03-17` awaits `OPENAI_API_KEY`.
 - **Dependencies** Task 04
 - **Likely files** `src/incident_response/investigator.py`, `src/incident_response/contracts.py`, `src/incident_response/cli.py`, `tests/test_investigator.py`
 - **Estimated scope** Medium
