@@ -19,6 +19,7 @@ MAX_PROBES = 10
 def read_incident_evidence(incident_id: int) -> IncidentEvidence | None:
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as connection:
         connection.read_only = True
+        connection.execute("SET LOCAL statement_timeout = '3s'")
         incident = connection.execute(
             """SELECT served_revision, opened_at, probe_results, observed_deployment_at
                FROM incidents WHERE incident_id = %s""",

@@ -28,15 +28,25 @@ class InvestigationLimit(Exception):
 
 
 @dataclass
+class InvestigationMetrics:
+    tool_calls: int = 0
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+
+
+@dataclass
 class EvidenceTools:
     evidence: IncidentEvidence
     calls: int = 0
     seen: set[str] = field(default_factory=set)
+    metrics: InvestigationMetrics | None = None
 
     def read(self, kind: EvidenceKind) -> list[dict]:
         self.calls += 1
         if self.calls > 8:
             raise InvestigationLimit("Evidence tool budget exhausted")
+        if self.metrics is not None:
+            self.metrics.tool_calls = self.calls
         records = getattr(self.evidence, kind)
         self.seen.update(record.evidence_id for record in records)
         return [record.model_dump(mode="json") for record in records]
@@ -47,22 +57,30 @@ def escalate(revision: str, reason: str) -> Diagnosis:
                      rollback_revision=None, evidence_ids=[], reason=reason)
 
 
-async def investigate_incident(incident_id: int, model: str | None = None) -> Diagnosis:
-    for _ in range(2):
-        try:
-            evidence = await asyncio.to_thread(read_incident_evidence, incident_id)
-            break
-        except psycopg.OperationalError:
-            continue
-    else:
-        return escalate("unknown", "Evidence store unavailable after retry")
-    if evidence is None:
-        raise ValueError("Incident not found")
+async def investigate_incident(
+    incident_id: int, model: str | None = None, *, timeout: float = 60
+) -> Diagnosis:
+    revision = "unknown"
+    try:
+        async with asyncio.timeout(timeout):
+            for _ in range(2):
+                try:
+                    evidence = await asyncio.to_thread(read_incident_evidence, incident_id)
+                    break
+                except (psycopg.OperationalError, psycopg.errors.QueryCanceled):
+                    continue
+            else:
+                return escalate(revision, "Evidence store unavailable after retry")
+            if evidence is None:
+                raise ValueError("Incident not found")
+            revision = evidence.served_revision
 
-    async def runner(tools: EvidenceTools) -> Diagnosis:
-        return await run_live(tools, model) if model else await run_fixture(tools)
+            async def runner(tools: EvidenceTools) -> Diagnosis:
+                return await run_live(tools, model) if model else await run_fixture(tools)
 
-    return await investigate(evidence, runner)
+            return await investigate(evidence, runner)
+    except TimeoutError:
+        return escalate(revision, "Investigation deadline exceeded")
 
 
 def grounded_rollback(evidence: IncidentEvidence, cited: set[str]) -> str | None:
@@ -91,8 +109,9 @@ async def investigate(
     runner: Callable[[EvidenceTools], Awaitable[Diagnosis]],
     *,
     timeout: float = 60,
+    metrics: InvestigationMetrics | None = None,
 ) -> Diagnosis:
-    tools = EvidenceTools(evidence)
+    tools = EvidenceTools(evidence, metrics=metrics)
     try:
         async with asyncio.timeout(timeout):
             result = await runner(tools)
@@ -136,7 +155,9 @@ async def run_fixture(tools: EvidenceTools) -> Diagnosis:
 
 
 async def run_live(tools: EvidenceTools, model: str) -> Diagnosis:
-    from agents import Agent, MaxTurnsExceeded, ModelBehaviorError, RunConfig, Runner, function_tool
+    from agents import (
+        Agent, MaxTurnsExceeded, ModelBehaviorError, ModelSettings, RunConfig, Runner, function_tool,
+    )
     from openai import OpenAIError
 
     @function_tool(failure_error_function=None)
@@ -154,6 +175,7 @@ async def run_live(tools: EvidenceTools, model: str) -> Diagnosis:
             "You cannot approve or execute any action."
         ),
         model=model,
+        model_settings=ModelSettings(max_tokens=1200, parallel_tool_calls=False),
         tools=[read_evidence],
         output_type=Diagnosis,
     )
@@ -162,4 +184,8 @@ async def run_live(tools: EvidenceTools, model: str) -> Diagnosis:
                                   max_turns=9, run_config=RunConfig(tracing_disabled=True))
     except (MaxTurnsExceeded, ModelBehaviorError, OpenAIError) as exc:
         raise InvestigationLimit("Live investigator could not return a supported diagnosis") from exc
+    if tools.metrics is not None:
+        usage = result.context_wrapper.usage
+        tools.metrics.input_tokens = usage.input_tokens
+        tools.metrics.output_tokens = usage.output_tokens
     return result.final_output_as(Diagnosis, raise_if_incorrect_type=True)

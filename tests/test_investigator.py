@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from demo_app.api import PolicyAnswer
 from incident_response.contracts import IncidentEvidence, ProbeEvidence, ReleaseEvidence, RetrievalEvidence
 from incident_response.investigator import Diagnosis, investigate, run_fixture
+from incident_response.investigator import investigate_incident
 
 
 def evidence():
@@ -80,3 +81,14 @@ def test_investigation_escalates_when_deadline_expires():
         raise AssertionError("The investigation should time out")
 
     assert asyncio.run(investigate(evidence(), slow, timeout=0.01)).disposition == "escalate"
+
+
+def test_total_deadline_includes_evidence_loading(monkeypatch):
+    async def slow_load(*args):
+        await asyncio.sleep(1)
+        raise AssertionError("The evidence load should be cancelled")
+
+    monkeypatch.setattr("incident_response.investigator.asyncio.to_thread", slow_load)
+    result = asyncio.run(investigate_incident(3, timeout=0.01))
+    assert result.disposition == "escalate"
+    assert "deadline" in result.reason
