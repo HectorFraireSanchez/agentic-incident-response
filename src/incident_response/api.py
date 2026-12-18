@@ -10,6 +10,7 @@ from demo_app.releases import initialize_releases
 from incident_response.approval import initialize_approvals, router as approval_router
 from incident_response.detector import initialize_incidents
 from incident_response.evidence import router as evidence_router
+from incident_response.worker import initialize_actions
 
 
 @asynccontextmanager
@@ -17,6 +18,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     initialize_releases()
     initialize_incidents()
     initialize_approvals()
+    initialize_actions()
     yield
 
 

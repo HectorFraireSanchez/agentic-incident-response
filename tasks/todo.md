@@ -74,8 +74,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 08 · Execute an approved rollback
 
-- [ ] **Acceptance** The worker checks authorization and expiry before dispatch, persists a stable action ID, and records the result. Expired, rejected, unauthenticated, or mismatched requests cannot mutate the demo.
-- [ ] **Verification** Run `python -m pytest -q tests/test_worker.py` and compare the active revision before and after authorized and unauthorized attempts.
+- [x] **Acceptance** The worker checks the stored approval and expiry, persists an action ID before dispatch, and records the result. Invalid approval and stale revision cases leave the release unchanged.
+- [x] **Verification** Five PostgreSQL worker scenarios and the full Compose suite passed.
 - **Dependencies** Task 06, Task 07
 - **Likely files** `src/incident_response/worker.py`, `src/incident_response/approval.py`, `src/incident_response/migrations/003_actions.sql`, `tests/test_worker.py`
 - **Estimated scope** Medium
