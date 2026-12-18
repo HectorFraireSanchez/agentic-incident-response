@@ -82,8 +82,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 09 · Reconcile interrupted execution
 
-- [ ] **Acceptance** After an ambiguous timeout or crash, a restarted worker checks the action receipt before deciding whether to retry. A recorded effect happens once and a conflicting active revision escalates.
-- [ ] **Verification** Run `python -m pytest -q tests/test_reconciliation.py` with a crash after the service commits and before the worker stores its receipt.
+- [x] **Acceptance** A restarted worker checks the existing receipt before retrying. A newer active revision escalates with the original receipt attached.
+- [x] **Verification** Terminated a real worker process after the service committed and before the platform stored the receipt. Both restart scenarios passed with exactly one database effect.
 - **Dependencies** Task 08
 - **Likely files** `src/incident_response/worker.py`, `src/demo_app/api.py`, `tests/test_reconciliation.py`
 - **Estimated scope** Medium

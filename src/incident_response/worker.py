@@ -7,7 +7,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
-from demo_app.releases import RollbackConflict, RollbackReceipt, apply_rollback
+from demo_app.releases import RollbackConflict, RollbackReceipt, apply_rollback, read_receipt
 from incident_response.approval import transition
 
 MIGRATION = Path(__file__).with_name("migrations") / "003_actions.sql"
@@ -74,16 +74,43 @@ def finish_action(
         payload = receipt.model_dump(mode="json")
         db.execute("UPDATE incident_actions SET receipt = %s WHERE action_id = %s",
                    (Jsonb(payload), action_id))
-        transition(db, incident_id, "verifying", "rollback_recorded", payload)
+        active = db.execute("SELECT revision FROM demo_active_release WHERE singleton FOR SHARE").fetchone()
+        if active != (receipt.target_revision,):
+            transition(db, incident_id, "needs_review", "revision_changed_after_rollback", payload)
+        else:
+            transition(db, incident_id, "verifying", "rollback_recorded", payload)
+
+
+def pending_action(incident_id: int) -> AuthorizedAction | None:
+    with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as db:
+        row = db.execute(
+            """SELECT a.action_id, p.expected_revision, p.target_revision, d.expires_at
+               FROM incidents i JOIN incident_proposals p USING (incident_id)
+               JOIN incident_actions a USING (proposal_id) JOIN incident_decisions d USING (proposal_id)
+               WHERE i.incident_id = %s AND i.status = 'executing' AND a.receipt IS NULL
+                 AND d.decision = 'approve' AND d.actor = 'local-operator'
+               ORDER BY p.proposal_id DESC LIMIT 1""", (incident_id,)
+        ).fetchone()
+    if row is None:
+        return None
+    action_id, expected, target, expiry = row
+    return AuthorizedAction(action_id=action_id, expected_revision=expected,
+                            target_revision=target, expires_at=expiry)
 
 
 def execute_approved(incident_id: int) -> None:
-    action = claim_approved(incident_id)
+    action = pending_action(incident_id) or claim_approved(incident_id)
     if action is None:
         return
     try:
-        receipt = apply_rollback(action.action_id, action.expected_revision, action.target_revision,
-                                 expires_at=action.expires_at)
+        receipt = read_receipt(action.action_id)
+        if receipt is None:
+            receipt = apply_rollback(action.action_id, action.expected_revision, action.target_revision,
+                                     expires_at=action.expires_at)
+        elif (receipt.expected_revision, receipt.target_revision) != (
+            action.expected_revision, action.target_revision
+        ):
+            raise RollbackConflict("Stored receipt does not match the authorized revisions")
     except RollbackConflict as exc:
         finish_action(incident_id, action.action_id, None, str(exc))
     else:
