@@ -1,4 +1,6 @@
+import json
 from unittest.mock import patch
+from urllib.request import urlopen
 
 import psycopg
 from fastapi.testclient import TestClient
@@ -6,6 +8,12 @@ from fastapi.testclient import TestClient
 from incident_response.api import app
 
 client = TestClient(app)
+
+
+def test_compose_platform_reports_healthy_through_its_live_http_endpoint():
+    with urlopen("http://127.0.0.1:8000/health", timeout=5) as response:
+        assert response.status == 200
+        assert json.load(response) == {"status": "ok"}
 
 
 def test_health_checks_database(monkeypatch):

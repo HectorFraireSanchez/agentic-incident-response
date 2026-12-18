@@ -29,6 +29,13 @@ def test_three_wrong_answers_over_http_200_open_one_incident(release_database):
         assert first == duplicate
         assert (first.served_revision, first.passed, first.failed) == ("support-v2", 7, 3)
 
+    with TestClient(app) as restarted:
+        def fetch_after_restart(question: str) -> ServedAnswer:
+            response = restarted.post("/demo/answer", json={"question": question})
+            return ServedAnswer.model_validate(response.json())
+
+        assert scan_quality("seeded-release", fetch_after_restart) == first
+
     with psycopg.connect(release_database) as connection:
         rows = connection.execute(
             "SELECT incident_id, served_revision, status, probe_results FROM incidents"
@@ -40,6 +47,34 @@ def test_three_wrong_answers_over_http_200_open_one_incident(release_database):
     assert {item["probe_id"] for item in evidence if not item["passed"]} == {
         "refund", "return", "damage"
     }
+
+
+@pytest.mark.parametrize("bad_citations", [2, 3])
+def test_citation_only_mismatches_count_toward_incident_threshold(release_database, bad_citations):
+    with TestClient(app) as client:
+        remaining = bad_citations
+
+        def fetch(question: str) -> ServedAnswer:
+            nonlocal remaining
+            response = client.post("/demo/answer", json={"question": question})
+            assert response.status_code == 200
+            answer = ServedAnswer.model_validate(response.json())
+            if remaining:
+                remaining -= 1
+                return answer.model_copy(update={"source_id": "incorrect-source"})
+            return answer
+
+        scan = scan_quality("citation-regression", fetch)
+
+    assert (scan.passed, scan.failed) == (10 - bad_citations, bad_citations)
+    with psycopg.connect(release_database) as connection:
+        incidents = connection.execute("SELECT incident_id FROM incidents").fetchall()
+    if bad_citations == 2:
+        assert scan.incident_id is None
+        assert incidents == []
+    else:
+        assert scan.incident_id is not None
+        assert incidents == [(scan.incident_id,)]
 
 
 def test_scan_does_not_combine_evidence_across_revisions(release_database):
