@@ -10,5 +10,6 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src
 COPY src/ src/
 COPY tests/ tests/
 COPY evals/fixtures/support_policy.json evals/fixtures/detection.json evals/fixtures/
+COPY evals/fixtures/recovery.json evals/fixtures/
 
 CMD ["python", "-m", "uvicorn", "incident_response.api:app", "--host", "0.0.0.0", "--port", "8000"]

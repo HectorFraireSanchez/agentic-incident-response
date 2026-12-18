@@ -9,7 +9,17 @@
     "how many days do i have to request a price adjustment?": {"answer_days": 14, "source_id": "price-match-policy-current"},
     "how many days do i have to return an eligible gift?": {"answer_days": 60, "source_id": "gift-return-policy-current"},
     "how many days do i have to report a missing item?": {"answer_days": 10, "source_id": "missing-item-policy-current"},
-    "how many days do i have to request an invoice correction?": {"answer_days": 30, "source_id": "invoice-policy-current"}
+    "how many days do i have to request an invoice correction?": {"answer_days": 30, "source_id": "invoice-policy-current"},
+    "how many days do i have to cancel a delayed order?": {"answer_days": 14, "source_id": "late-cancel-policy-current"},
+    "how many days do i have to cancel a new membership?": {"answer_days": 30, "source_id": "membership-policy-current"},
+    "how many days do i have to open a repair ticket?": {"answer_days": 21, "source_id": "repair-policy-current"},
+    "how many days do i have to claim a digital purchase credit?": {"answer_days": 7, "source_id": "digital-credit-policy-current"},
+    "how many days do i have to download a replacement shipping label?": {"answer_days": 14, "source_id": "label-policy-current"},
+    "how many days do i have to pause a subscription before renewal?": {"answer_days": 5, "source_id": "subscription-policy-current"},
+    "how many days do i have to claim a courier delivery credit?": {"answer_days": 14, "source_id": "courier-policy-current"},
+    "how many days do i have to request a copy of a receipt?": {"answer_days": 90, "source_id": "request-copy-policy-current"},
+    "how many days do i have to request a gift card transfer?": {"answer_days": 30, "source_id": "transfer-policy-current"},
+    "how many days do i have to schedule a bulky return collection?": {"answer_days": 10, "source_id": "collection-policy-current"}
   },
   "stale": {
     "how many days do i have to request a refund?": {"answer_days": 14, "source_id": "refund-policy-archive"},
@@ -21,6 +31,16 @@
     "how many days do i have to request a price adjustment?": {"answer_days": 14, "source_id": "price-match-policy-current"},
     "how many days do i have to return an eligible gift?": {"answer_days": 60, "source_id": "gift-return-policy-current"},
     "how many days do i have to report a missing item?": {"answer_days": 10, "source_id": "missing-item-policy-current"},
-    "how many days do i have to request an invoice correction?": {"answer_days": 30, "source_id": "invoice-policy-current"}
+    "how many days do i have to request an invoice correction?": {"answer_days": 30, "source_id": "invoice-policy-current"},
+    "how many days do i have to cancel a delayed order?": {"answer_days": 7, "source_id": "late-cancel-policy-archive"},
+    "how many days do i have to cancel a new membership?": {"answer_days": 14, "source_id": "membership-policy-archive"},
+    "how many days do i have to open a repair ticket?": {"answer_days": 10, "source_id": "repair-policy-archive"},
+    "how many days do i have to claim a digital purchase credit?": {"answer_days": 3, "source_id": "digital-credit-policy-archive"},
+    "how many days do i have to download a replacement shipping label?": {"answer_days": 14, "source_id": "label-policy-current"},
+    "how many days do i have to pause a subscription before renewal?": {"answer_days": 5, "source_id": "subscription-policy-current"},
+    "how many days do i have to claim a courier delivery credit?": {"answer_days": 14, "source_id": "courier-policy-current"},
+    "how many days do i have to request a copy of a receipt?": {"answer_days": 90, "source_id": "request-copy-policy-current"},
+    "how many days do i have to request a gift card transfer?": {"answer_days": 30, "source_id": "transfer-policy-current"},
+    "how many days do i have to schedule a bulky return collection?": {"answer_days": 10, "source_id": "collection-policy-current"}
   }
 }

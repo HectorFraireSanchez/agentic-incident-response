@@ -1,0 +1,12 @@
+[
+  {"probe_id":"late-cancel","question":"how many days do i have to cancel a delayed order?","expected":{"answer_days":14,"source_id":"late-cancel-policy-current"},"critical":true},
+  {"probe_id":"membership","question":"how many days do i have to cancel a new membership?","expected":{"answer_days":30,"source_id":"membership-policy-current"},"critical":true},
+  {"probe_id":"repair","question":"how many days do i have to open a repair ticket?","expected":{"answer_days":21,"source_id":"repair-policy-current"},"critical":true},
+  {"probe_id":"digital-credit","question":"how many days do i have to claim a digital purchase credit?","expected":{"answer_days":7,"source_id":"digital-credit-policy-current"},"critical":false},
+  {"probe_id":"label","question":"how many days do i have to download a replacement shipping label?","expected":{"answer_days":14,"source_id":"label-policy-current"},"critical":false},
+  {"probe_id":"subscription","question":"how many days do i have to pause a subscription before renewal?","expected":{"answer_days":5,"source_id":"subscription-policy-current"},"critical":false},
+  {"probe_id":"courier","question":"how many days do i have to claim a courier delivery credit?","expected":{"answer_days":14,"source_id":"courier-policy-current"},"critical":false},
+  {"probe_id":"request-copy","question":"how many days do i have to request a copy of a receipt?","expected":{"answer_days":90,"source_id":"request-copy-policy-current"},"critical":false},
+  {"probe_id":"transfer","question":"how many days do i have to request a gift card transfer?","expected":{"answer_days":30,"source_id":"transfer-policy-current"},"critical":false},
+  {"probe_id":"collection","question":"how many days do i have to schedule a bulky return collection?","expected":{"answer_days":10,"source_id":"collection-policy-current"},"critical":false}
+]

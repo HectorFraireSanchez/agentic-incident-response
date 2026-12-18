@@ -94,8 +94,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 10 · Score independent recovery probes
 
-- [ ] **Acceptance** Fresh read-only requests use ten held-back questions. Correct revision, all critical answers, and nine passing probes are required for a passing batch.
-- [ ] **Verification** Run `python -m pytest -q tests/test_verifier.py` for wrong answer, wrong citation, wrong revision, and unavailable response cases.
+- [x] **Acceptance** A separate verifier queries ten held-back questions and requires the correct revision on every response, all critical answers, and at least nine passing probes.
+- [x] **Verification** Tested the demo API and wrong citation, wrong revision, unavailable result, critical failure, and the nine-of-ten boundary. The full Compose suite passed.
 - **Dependencies** Task 07
 - **Likely files** `src/incident_response/verifier.py`, `evals/fixtures/recovery.json`, `tests/test_verifier.py`
 - **Estimated scope** Medium

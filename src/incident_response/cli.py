@@ -1,32 +1,20 @@
 import argparse
 import asyncio
-import json
 import os
+from functools import partial
 from urllib.error import URLError
-from urllib.request import Request, urlopen
 
 import psycopg
 
-from demo_app.api import ServedAnswer
+from demo_app.client import fetch_answer
 from incident_response.approval import store_diagnosis
 from incident_response.detector import scan_quality
 from incident_response.investigator import DEFAULT_MODEL, investigate_incident
 from incident_response.worker import execute_approved
 
-ANSWER_URL = "http://127.0.0.1:8000/demo/answer"
 DEFAULT_OCCURRENCE = "stale-snapshot"
 SCENARIO_REVISIONS = {DEFAULT_OCCURRENCE: "support-v2", "ambiguous-snapshot": "support-v3"}
-
-
-def fetch_answer(question: str) -> ServedAnswer:
-    request = Request(
-        ANSWER_URL,
-        data=json.dumps({"question": question, "include_retrieval": True}).encode(),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urlopen(request, timeout=5) as response:
-        return ServedAnswer.model_validate_json(response.read())
+fetch_with_trace = partial(fetch_answer, include_retrieval=True)
 
 
 def select_fixture_revision(revision: str) -> None:
@@ -56,11 +44,11 @@ def main() -> None:
         if args.command == "demo":
             occurrence = args.occurrence or args.scenario
             select_fixture_revision("support-v1")
-            print(scan_quality(occurrence, fetch_answer).model_dump_json())
+            print(scan_quality(occurrence, fetch_with_trace).model_dump_json())
             select_fixture_revision(SCENARIO_REVISIONS[args.scenario])
-            print(scan_quality(occurrence, fetch_answer).model_dump_json())
+            print(scan_quality(occurrence, fetch_with_trace).model_dump_json())
         elif args.command == "scan":
-            print(scan_quality(args.occurrence, fetch_answer).model_dump_json())
+            print(scan_quality(args.occurrence, fetch_with_trace).model_dump_json())
         elif args.command == "investigate":
             if args.mode == "live" and not os.getenv("OPENAI_API_KEY"):
                 parser.error("live investigation requires OPENAI_API_KEY")
