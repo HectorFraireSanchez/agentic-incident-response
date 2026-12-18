@@ -1,0 +1,13 @@
+FROM ghcr.io/astral-sh/uv:0.10.12 AS uv
+FROM python:3.12-slim
+
+WORKDIR /app
+COPY --from=uv /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked
+
+ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src
+COPY src/ src/
+COPY tests/ tests/
+
+CMD ["python", "-m", "uvicorn", "incident_response.api:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -8,8 +8,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 01 · Bootstrap the fixture stack
 
-- [ ] **Acceptance** Compose starts the local stack with a healthy database and platform service. Dependencies are pinned and AGENTS.md documents commands, review ownership, and state-change boundaries.
-- [ ] **Verification** Run `docker compose build` and `docker compose up -d --wait` from a clean checkout.
+- [x] **Acceptance** Compose starts the local stack with a healthy database and platform service. Dependencies are pinned and AGENTS.md documents commands, review ownership, and state-change boundaries.
+- [x] **Verification** Built and booted a clean source snapshot with `docker compose build` and `docker compose up -d --wait`. Both services became healthy, both tests passed, and `/health` returned HTTP 503 after PostgreSQL stopped.
 - **Dependencies** None
 - **Likely files** `compose.yaml`, `Dockerfile`, `pyproject.toml`, `dependency lockfile`, `AGENTS.md`
 - **Estimated scope** Medium
