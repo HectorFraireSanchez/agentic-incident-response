@@ -1,0 +1,12 @@
+{
+  "current": {
+    "how many days do i have to request a refund?": {"answer_days": 30, "source_id": "refund-policy-current"},
+    "how many days do i have to return an unopened item?": {"answer_days": 45, "source_id": "returns-policy-current"},
+    "how many days do i have to report a damaged delivery?": {"answer_days": 14, "source_id": "delivery-policy-current"}
+  },
+  "stale": {
+    "how many days do i have to request a refund?": {"answer_days": 14, "source_id": "refund-policy-archive"},
+    "how many days do i have to return an unopened item?": {"answer_days": 30, "source_id": "returns-policy-archive"},
+    "how many days do i have to report a damaged delivery?": {"answer_days": 7, "source_id": "delivery-policy-archive"}
+  }
+}

@@ -5,4 +5,7 @@
 !src/**
 !tests/
 !tests/**
+!evals/
+!evals/fixtures/
+!evals/fixtures/support_policy.json
 **/__pycache__

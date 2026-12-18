@@ -1,9 +1,22 @@
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 import psycopg
 from fastapi import FastAPI, HTTPException
 
-app = FastAPI(title="Agentic Incident Response")
+from demo_app.api import router as demo_router
+from demo_app.releases import initialize_releases
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    initialize_releases()
+    yield
+
+
+app = FastAPI(title="Agentic Incident Response", lifespan=lifespan)
+app.include_router(demo_router)
 
 
 @app.get("/health")

@@ -16,8 +16,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 02 · Serve versioned answers
 
-- [ ] **Acceptance** Seeded revisions serve different snapshots. The same question returns HTTP 200 in both versions and exposes the actual served revision and source ID.
-- [ ] **Verification** Run `python -m pytest -q tests/test_demo_app.py` against both revisions.
+- [x] **Acceptance** Seeded revisions serve different snapshots. The same question returns HTTP 200 in both versions and exposes the actual served revision and source ID.
+- [x] **Verification** Built and started the fixture stack, passed all four tests, and observed HTTP 200 for both live requests. The refund answer changed from 30 days on `support-v1` to 14 days on `support-v2`, with the corresponding current and archived source IDs.
 - **Dependencies** Task 01
 - **Likely files** `src/demo_app/api.py`, `src/demo_app/releases.py`, `src/demo_app/migrations/001_releases.sql`, `evals/fixtures/support_policy.json`, `tests/test_demo_app.py`
 - **Estimated scope** Medium
