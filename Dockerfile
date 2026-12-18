@@ -9,6 +9,7 @@ RUN uv sync --locked
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src
 COPY src/ src/
 COPY tests/ tests/
+COPY browser_tests/ browser_tests/
 COPY evals/fixtures/support_policy.json evals/fixtures/detection.json evals/fixtures/
 COPY evals/fixtures/recovery.json evals/fixtures/outcomes.json evals/fixtures/
 

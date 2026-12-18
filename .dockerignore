@@ -5,6 +5,8 @@
 !src/**
 !tests/
 !tests/**
+!browser_tests/
+!browser_tests/**
 !evals/
 !evals/fixtures/
 !evals/fixtures/support_policy.json

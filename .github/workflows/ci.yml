@@ -1,0 +1,35 @@
+name: Local fixture checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Start the fixture stack
+        run: docker compose up --build -d --wait
+      - name: Lint
+        run: docker compose exec -T platform python -m ruff check src tests browser_tests
+      - name: Type check
+        run: docker compose exec -T platform python -m mypy src
+      - name: Unit and integration tests
+        run: docker compose exec -T platform python -m pytest -q
+      - name: Install Chromium
+        run: docker compose exec -T platform sh -ec "apt-get update && apt-get install -y --no-install-recommends libatomic1 && python -m playwright install --with-deps chromium"
+      - name: Verify operator flow in Chromium
+        run: docker compose exec -T platform python -m pytest -q browser_tests
+      - name: Show stack logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop the fixture stack
+        if: always()
+        run: docker compose down

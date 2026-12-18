@@ -65,7 +65,7 @@ def store_diagnosis(incident_id: int, diagnosis: Diagnosis) -> int | None:
 
 
 @router.get("/{incident_id}", response_class=HTMLResponse)
-def incident_view(incident_id: int) -> str:
+def incident_view(incident_id: int) -> HTMLResponse:
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as db:
         row = db.execute(
             """SELECT i.status, p.proposal_id, p.expected_revision, p.target_revision,
@@ -102,7 +102,10 @@ def incident_view(incident_id: int) -> str:
                 '<button name="decision" value="approve">Approve rollback</button>'
                 '<button name="decision" value="reject">Reject rollback</button></form>'
             )
-    return f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Incident {incident_id}</title>{page}</html>'
+    return HTMLResponse(
+        f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Incident {incident_id}</title>{page}</html>',
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.post("/{incident_id}/proposals/{proposal_id}/decision", response_class=HTMLResponse)
