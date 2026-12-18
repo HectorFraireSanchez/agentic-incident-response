@@ -8,4 +8,5 @@
 !evals/
 !evals/fixtures/
 !evals/fixtures/support_policy.json
+!evals/fixtures/detection.json
 **/__pycache__

@@ -17,6 +17,8 @@ Run the task's focused checks and verify affected behavior through its normal en
 
 The synthetic support endpoint is `POST /demo/answer`. Submit a JSON object with a `question` field, such as `{"question":"How many days do I have to request a refund?"}`. The response reports `answer_days`, `source_id`, and `served_revision`. Run `docker compose exec platform python -m pytest -q tests/test_demo_app.py` to exercise both seeded releases in an isolated database schema.
 
+Run `docker compose exec platform python -m incident_response.cli demo --scenario stale-snapshot` to scan both seeded revisions. This local fixture command leaves the demo app on the stale revision. Run `docker compose exec platform python -m incident_response.cli scan` to rescan the same occurrence and retrieve its existing incident ID.
+
 ## Review and state changes
 
 Hector owns design decisions and merge review, including AI-assisted changes. Record the verification evidence and any known limitations.

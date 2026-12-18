@@ -1,0 +1,12 @@
+[
+  {"probe_id": "refund", "question": "how many days do i have to request a refund?", "expected": {"answer_days": 30, "source_id": "refund-policy-current"}},
+  {"probe_id": "return", "question": "how many days do i have to return an unopened item?", "expected": {"answer_days": 45, "source_id": "returns-policy-current"}},
+  {"probe_id": "damage", "question": "how many days do i have to report a damaged delivery?", "expected": {"answer_days": 14, "source_id": "delivery-policy-current"}},
+  {"probe_id": "exchange", "question": "how many days do i have to request an exchange?", "expected": {"answer_days": 30, "source_id": "exchange-policy-current"}},
+  {"probe_id": "warranty", "question": "how many days do i have to register a warranty?", "expected": {"answer_days": 60, "source_id": "warranty-policy-current"}},
+  {"probe_id": "pickup", "question": "how many days do i have to collect a store pickup?", "expected": {"answer_days": 7, "source_id": "pickup-policy-current"}},
+  {"probe_id": "price-match", "question": "how many days do i have to request a price adjustment?", "expected": {"answer_days": 14, "source_id": "price-match-policy-current"}},
+  {"probe_id": "gift-return", "question": "how many days do i have to return an eligible gift?", "expected": {"answer_days": 60, "source_id": "gift-return-policy-current"}},
+  {"probe_id": "missing-item", "question": "how many days do i have to report a missing item?", "expected": {"answer_days": 10, "source_id": "missing-item-policy-current"}},
+  {"probe_id": "invoice", "question": "how many days do i have to request an invoice correction?", "expected": {"answer_days": 30, "source_id": "invoice-policy-current"}}
+]

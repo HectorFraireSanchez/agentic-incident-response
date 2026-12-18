@@ -24,15 +24,15 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 03 · Open one incident from the quality probe
 
-- [ ] **Acceptance** Ten healthy probes pass. Three or more fail after the seeded release and a repeat scan records one incident with probe evidence.
-- [ ] **Verification** Run `python -m pytest -q tests/test_detector.py` and the Compose demo command for the stale-snapshot scenario.
+- [x] **Acceptance** Ten healthy probes passed. Three failed on the stale release despite HTTP 200. Repeat scans recorded one incident with its revision and all ten probe results.
+- [x] **Verification** All six tests passed in Compose. The stale-snapshot demo recorded one incident, and rescanning after a platform restart returned the same incident ID.
 - **Dependencies** Task 02
 - **Likely files** `src/incident_response/detector.py`, `src/incident_response/cli.py`, `src/incident_response/migrations/001_incidents.sql`, `evals/fixtures/detection.json`, `tests/test_detector.py`
 - **Estimated scope** Medium
 
 #### Checkpoint after Task 03
 
-- [ ] Build and boot from a clean checkout. Demonstrate HTTP 200 with wrong answers and one persistent incident.
+- [x] Built and booted a clean Git snapshot. Reproduced the answer regression and confirmed one incident in PostgreSQL.
 
 ### Task 04 · Expose investigation evidence
 

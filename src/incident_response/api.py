@@ -7,11 +7,13 @@ from fastapi import FastAPI, HTTPException
 
 from demo_app.api import router as demo_router
 from demo_app.releases import initialize_releases
+from incident_response.detector import initialize_incidents
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     initialize_releases()
+    initialize_incidents()
     yield
 
 
