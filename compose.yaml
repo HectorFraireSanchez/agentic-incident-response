@@ -27,6 +27,15 @@ services:
       interval: 2s
       timeout: 4s
       retries: 15
+  worker:
+    build: .
+    command: ["python", "-m", "incident_response.cli", "worker-loop"]
+    depends_on:
+      platform:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://fixture:fixture-only@db:5432/incident_response
+      DEMO_ANSWER_URL: http://platform:8000/demo/answer
 
 volumes:
   db-data:

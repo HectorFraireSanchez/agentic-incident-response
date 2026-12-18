@@ -1,6 +1,10 @@
+import asyncio
+import logging
 import os
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
+from time import sleep
 from uuid import uuid4
 
 import psycopg
@@ -8,9 +12,12 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
 from demo_app.releases import RollbackConflict, RollbackReceipt, apply_rollback, read_receipt
-from incident_response.approval import transition
+from incident_response.approval import store_diagnosis, transition
+from incident_response.investigator import investigate_incident
+from incident_response.verifier import RecoveryBatch, verify_recovery
 
-MIGRATION = Path(__file__).with_name("migrations") / "003_actions.sql"
+MIGRATIONS = Path(__file__).with_name("migrations")
+LOGGER = logging.getLogger(__name__)
 
 
 class AuthorizedAction(BaseModel):
@@ -22,7 +29,8 @@ class AuthorizedAction(BaseModel):
 
 def initialize_actions() -> None:
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as db:
-        db.execute(MIGRATION.read_text(encoding="utf-8"))
+        for name in ("003_actions.sql", "004_verification.sql"):
+            db.execute((MIGRATIONS / name).read_text(encoding="utf-8"))
 
 
 def claim_approved(incident_id: int) -> AuthorizedAction | None:
@@ -115,3 +123,70 @@ def execute_approved(incident_id: int) -> None:
         finish_action(incident_id, action.action_id, None, str(exc))
     else:
         finish_action(incident_id, action.action_id, receipt)
+
+
+def verify_next_batch(
+    incident_id: int,
+    score: Callable[[str], RecoveryBatch] = verify_recovery,
+) -> None:
+    with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as db:
+        pending = db.execute(
+            """SELECT a.receipt->>'target_revision',
+                      (SELECT count(*) + 1 FROM incident_verification v
+                       WHERE v.incident_id = i.incident_id)
+               FROM incidents i JOIN incident_proposals p USING (incident_id)
+               JOIN incident_actions a USING (proposal_id)
+               WHERE i.incident_id = %s AND i.status = 'verifying' AND a.receipt IS NOT NULL
+               ORDER BY p.proposal_id DESC LIMIT 1""", (incident_id,),
+        ).fetchone()
+    if pending is None:
+        return
+    revision, number = pending
+    result = score(revision)
+    with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as db:
+        status = db.execute(
+            "SELECT status FROM incidents WHERE incident_id = %s FOR UPDATE", (incident_id,)
+        ).fetchone()
+        if status != ("verifying",):
+            return
+        active = db.execute("SELECT revision FROM demo_active_release WHERE singleton FOR SHARE").fetchone()
+        passed = result.passed and result.expected_revision == revision and active == (revision,)
+        payload = result.model_dump(mode="json")
+        payload["passed"] = passed
+        saved = db.execute(
+            """INSERT INTO incident_verification (incident_id, batch_number, result)
+               VALUES (%s, %s, %s) ON CONFLICT DO NOTHING RETURNING batch_number""",
+            (incident_id, number, Jsonb(payload)),
+        ).fetchone()
+        if saved is None:
+            return
+        state = "needs_review" if not passed else "resolved" if number == 2 else "verifying"
+        transition(db, incident_id, state, "verification_recorded",
+                   {"batch_number": number, "passed": passed, "passed_count": result.passed_count})
+
+
+def serve_worker() -> None:
+    """Process local demo incidents serially and recover persisted work on restart."""
+    while True:
+        try:
+            with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as db:
+                jobs = db.execute(
+                    """SELECT incident_id, status FROM incidents i
+                       WHERE status IN ('investigating', 'verifying', 'executing')
+                          OR (status = 'awaiting_approval' AND EXISTS (
+                              SELECT 1 FROM incident_proposals p
+                              JOIN incident_decisions d USING (proposal_id)
+                              WHERE p.incident_id = i.incident_id AND d.decision = 'approve'))
+                       ORDER BY incident_id LIMIT 10"""
+                ).fetchall()
+            for incident_id, status in jobs:
+                if status == "investigating":
+                    diagnosis = asyncio.run(investigate_incident(incident_id))
+                    store_diagnosis(incident_id, diagnosis)
+                elif status == "verifying":
+                    verify_next_batch(incident_id)
+                else:
+                    execute_approved(incident_id)
+        except (psycopg.Error, ValueError) as exc:
+            LOGGER.warning("Local worker will retry after %s", type(exc).__name__)
+        sleep(0.5)

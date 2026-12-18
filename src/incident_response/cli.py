@@ -10,7 +10,7 @@ from demo_app.client import fetch_answer
 from incident_response.approval import store_diagnosis
 from incident_response.detector import scan_quality
 from incident_response.investigator import DEFAULT_MODEL, investigate_incident
-from incident_response.worker import execute_approved
+from incident_response.worker import execute_approved, serve_worker, verify_next_batch
 
 DEFAULT_OCCURRENCE = "stale-snapshot"
 SCENARIO_REVISIONS = {DEFAULT_OCCURRENCE: "support-v2", "ambiguous-snapshot": "support-v3"}
@@ -38,6 +38,7 @@ def main() -> None:
     investigation.add_argument("--model", default=DEFAULT_MODEL)
     work = commands.add_parser("work", help="Process an authorized incident")
     work.add_argument("incident_id", type=int)
+    commands.add_parser("worker-loop", help="Process pending demo incidents")
     args = parser.parse_args()
 
     try:
@@ -56,8 +57,11 @@ def main() -> None:
             diagnosis = asyncio.run(investigate_incident(args.incident_id, model))
             store_diagnosis(args.incident_id, diagnosis)
             print(diagnosis.model_dump_json())
-        else:
+        elif args.command == "work":
             execute_approved(args.incident_id)
+            verify_next_batch(args.incident_id)
+        else:
+            serve_worker()
     except (URLError, psycopg.Error, ValueError) as exc:
         parser.exit(1, f"Quality scan failed: {exc}\n")
 

@@ -72,10 +72,18 @@ def incident_view(incident_id: int) -> str:
                LEFT JOIN incident_decisions d USING (proposal_id)
                WHERE i.incident_id = %s ORDER BY p.proposal_id DESC LIMIT 1""", (incident_id,)
         ).fetchone()
+        batches = db.execute(
+            """SELECT batch_number, result->>'passed_count', result->>'passed'
+               FROM incident_verification WHERE incident_id = %s ORDER BY batch_number""",
+            (incident_id,),
+        ).fetchall()
     if row is None:
         raise HTTPException(404, "Incident not found")
     status, proposal, expected, target, diagnosis, decision = row
     page = f'<h1>Incident {incident_id}</h1><p role="status">{escape(status)}</p>'
+    for number, count, passed in batches:
+        result = "passed" if passed == "true" else "failed"
+        page += f"<p>Verification batch {number}: {escape(count)}/10 ({result}).</p>"
     if proposal is not None:
         page += (
             f"<p>Expected revision: {escape(expected)}. Rollback target: {escape(target)}.</p>"

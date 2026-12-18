@@ -90,7 +90,7 @@ Run focused Python commands from the project environment with the fixture stack 
 
 #### Checkpoint after Task 09
 
-- [ ] Show one rollback effect across restart and duplicate delivery. Confirm stale approvals cannot act.
+- [x] Verified a single rollback effect across process death and duplicate delivery. Expired and stale approvals did not change the revision.
 
 ### Task 10 · Score independent recovery probes
 
@@ -102,8 +102,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 11 · Close the incident from verifier results
 
-- [ ] **Acceptance** Both successful batches persist before resolution. A correct rollback followed by a bad critical answer leaves the incident open with visible results.
-- [ ] **Verification** Run `python -m pytest -q tests/test_recovery.py` and inspect the healthy HTTP responses in the failed-verification fixture.
+- [x] **Acceptance** Two successful batches persist before resolution. A successful rollback with a failing critical answer remains open with visible verification results.
+- [x] **Verification** PostgreSQL, HTTP, and concurrent worker tests passed for both outcomes. The failing critical answer was observed through an HTTP 200 response path.
 - **Dependencies** Task 09, Task 10
 - **Likely files** `src/incident_response/worker.py`, `src/incident_response/migrations/004_verification.sql`, `src/incident_response/templates/incident.html`, `tests/test_recovery.py`
 - **Estimated scope** Medium
