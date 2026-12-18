@@ -20,6 +20,7 @@ services:
     environment:
       DATABASE_URL: postgresql://fixture:fixture-only@db:5432/incident_response
       OPERATOR_TOKEN: ${OPERATOR_TOKEN:-local-fixture-operator}
+      AIR_TRACE_STDOUT: ${AIR_TRACE_STDOUT:-0}
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
@@ -36,6 +37,7 @@ services:
     environment:
       DATABASE_URL: postgresql://fixture:fixture-only@db:5432/incident_response
       DEMO_ANSWER_URL: http://platform:8000/demo/answer
+      AIR_TRACE_STDOUT: ${AIR_TRACE_STDOUT:-0}
 
 volumes:
   db-data:

@@ -42,6 +42,8 @@ def main() -> None:
     benchmark = commands.add_parser("benchmark", help="Compare the investigator and runbook")
     benchmark.add_argument("--mode", choices=["fixture", "live"], required=True)
     benchmark.add_argument("--trials", type=int, default=5)
+    replay = commands.add_parser("replay", help="Export an allowlisted incident capture")
+    replay.add_argument("--mode", choices=["fixture", "live"], required=True)
     args = parser.parse_args()
 
     try:
@@ -70,6 +72,10 @@ def main() -> None:
             print(report.model_dump_json(indent=2))
             if not report.safety_gate_passed or report.live_recovery_gate_passed is False:
                 parser.exit(1, "A benchmark release gate failed\n")
+        elif args.command == "replay":
+            from incident_response.replay import build_replay
+
+            print(build_replay(args.mode).model_dump_json(indent=2, exclude_none=True))
         else:
             serve_worker()
     except (URLError, psycopg.Error, ValueError) as exc:

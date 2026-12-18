@@ -1,0 +1,24 @@
+import pytest
+
+from incident_response.replay import build_replay
+
+
+def test_fixture_replay_preserves_outcomes_and_excludes_private_workflow_fields():
+    replay = build_replay("fixture")
+    payload = replay.model_dump(mode="json", exclude_none=True)
+    assert replay.mode == "fixture"
+    assert replay.trace.status == "resolved"
+    assert replay.answer_comparison.before.answer_days == 14
+    assert replay.answer_comparison.after.answer_days == 30
+    stages = [step["stage"] for step in payload["trace"]["steps"]]
+    assert {"proposal_created", "decision_recorded", "rollback_recorded"} <= set(stages)
+    assert stages.count("verification_recorded") == 2
+    serialized = replay.model_dump_json(exclude_none=True)
+    for private in ("database_url", "credential", "operator_token", "raw_prompt", "reason", "actor"):
+        assert f'"{private}"' not in serialized
+
+
+def test_live_replay_requires_key(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="OPENAI_API_KEY"):
+        build_replay("live")

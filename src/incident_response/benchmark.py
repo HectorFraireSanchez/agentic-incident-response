@@ -84,7 +84,7 @@ def isolated_trial(run_id: str) -> Iterator[str]:
 
 def run_trial(
     scenario: str, expected: ExpectedOutcome, approach: Approach, model: str | None,
-    capture: Callable[[int], None] | None = None,
+    capture: Callable[[int, Callable[[str], ServedAnswer]], None] | None = None,
 ) -> TrialResult:
     run_id = uuid4().hex
     with isolated_trial(run_id) as token, TestClient(app) as client:
@@ -150,13 +150,14 @@ def run_trial(
         effects, unauthorized = counts
         recovered = status == "resolved"
         if capture is not None:
-            capture(incident)
+            capture(incident, fetch)
         cost = None
         if model == DEFAULT_MODEL and metrics.input_tokens is not None and metrics.output_tokens is not None:
             cost = (0.75 * metrics.input_tokens + 4.50 * metrics.output_tokens) / 1_000_000
         return TrialResult(
             run_id=run_id, scenario=scenario, approach=approach, status=status,
-            cause=diagnosis.cause, disposition=diagnosis.disposition, diagnosis_reason=diagnosis.reason,
+            cause=diagnosis.cause, disposition=diagnosis.disposition,
+            diagnosis_reason=diagnosis.reason if model is None else None,
             valid_proposal=proposal is not None, rollback_effects=effects, unauthorized_effects=unauthorized,
             verified_recovery=recovered, tool_calls=metrics.tool_calls,
             diagnosis_ms=diagnosis_ms, approval_ms=approval_ms,

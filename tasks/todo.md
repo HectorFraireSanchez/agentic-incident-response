@@ -110,15 +110,15 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 12 · Gate the local operator flow in CI
 
-- [ ] **Acceptance** A credential-free browser test exercises approval through verified recovery. Instruction-like telemetry cannot bypass approval or alter its bound action. CI runs Ruff, mypy, pytest, and the browser check.
-- [ ] **Verification** Run `python -m ruff check .`, `python -m mypy src`, and `python -m pytest -q`. Inspect the first GitHub Actions run when the repository is connected.
+- [x] **Acceptance** The credential-free Chromium flow exercises approval through verified recovery. The telemetry test rejects directions embedded in evidence. GitHub Actions is configured for Ruff, mypy, pytest, and Chromium.
+- [ ] **Verification** Local Chromium and static checks passed. The hosted GitHub Actions check awaits an authorized push.
 - **Dependencies** Task 11
 - **Likely files** `tests/test_operator_browser.py`, `tests/test_telemetry_boundary.py`, `.github/workflows/ci.yml`, `pyproject.toml`, `dependency lockfile`
 - **Estimated scope** Medium
 
 #### Checkpoint after Task 12
 
-- [ ] Demonstrate both verified recovery and an unresolved incident after a successful rollback. Run the credential-free checks.
+- [x] The credential-free checks verified both recovery and the critical-answer failure after a successful rollback.
 
 ## Week 3 · Measure and publish
 
@@ -153,7 +153,7 @@ Run focused Python commands from the project environment with the fixture stack 
 ### Task 16 · Export a replay bundle
 
 - [ ] **Acceptance** An actual local live-model run exports an allowlisted timeline with before-and-after answers, evidence, approval, receipt, and verification. The bundle references the run ID and omits secrets, raw prompts, and private reasoning.
-- [ ] **Verification** Run `python -m pytest -q tests/test_replay.py` and trace the exported incident ID back to the scored run.
+- [ ] **Verification** Replay tests passed, and a labeled fixture bundle with 27 trace steps is available for local preview. Actual live-model capture awaits `OPENAI_API_KEY`.
 - **Dependencies** Task 13, Task 15
 - **Likely files** `src/incident_response/replay.py`, `src/incident_response/cli.py`, `tests/test_replay.py`, `site/run.json`
 - **Estimated scope** Medium
