@@ -1,7 +1,8 @@
 import asyncio
 from datetime import UTC, datetime
 
-from incident_response.contracts import IncidentEvidence, ReleaseEvidence, RetrievalEvidence
+from demo_app.api import PolicyAnswer
+from incident_response.contracts import IncidentEvidence, ProbeEvidence, ReleaseEvidence, RetrievalEvidence
 from incident_response.investigator import Diagnosis, investigate, run_fixture
 
 
@@ -16,7 +17,12 @@ def evidence():
             ReleaseEvidence(evidence_id="prior", served_revision="support-v1",
                             declared_snapshot="current", previous_revision=None),
         ],
-        probes=[],
+        probes=[
+            ProbeEvidence(evidence_id="failed-probe", probe_id="refund",
+                          expected=PolicyAnswer(answer_days=30, source_id="refund-policy-current"),
+                          observed=PolicyAnswer(answer_days=14, source_id="refund-policy-current"),
+                          passed=False),
+        ],
         retrieval=[
             RetrievalEvidence(evidence_id="retrieval", probe_id="refund", request_id="request-1",
                               source_id="refund-policy-archive", snapshot="stale",
@@ -31,6 +37,20 @@ def test_fixture_investigator_uses_request_evidence_for_ambiguous_release():
     assert result.disposition == "rollback"
     assert result.rollback_revision == "support-v1"
     assert "retrieval" in result.evidence_ids
+    assert "failed-probe" in result.evidence_ids
+
+
+def test_archived_trace_unrelated_to_failed_probe_cannot_authorize_proposal():
+    incident = evidence()
+    incident.retrieval[0].probe_id = "unrelated"
+    assert asyncio.run(investigate(incident, run_fixture)).disposition == "escalate"
+
+
+def test_stale_metadata_without_failed_probes_cannot_authorize_proposal():
+    incident = evidence()
+    incident.releases[0].declared_snapshot = "stale"
+    incident.probes = []
+    assert asyncio.run(investigate(incident, run_fixture)).disposition == "escalate"
 
 
 def test_investigator_rejects_citations_outside_incident():
