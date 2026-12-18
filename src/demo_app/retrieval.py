@@ -18,10 +18,14 @@ def retrieval_snapshot(revision: str, declared_snapshot: str) -> str:
 
 
 def record_retrieval(revision: str, snapshot: str, source_id: str) -> RetrievalTrace:
-    return RetrievalTrace(
+    from incident_response.telemetry import record_span
+
+    retrieval = RetrievalTrace(
         request_id=uuid4().hex,
         served_revision=revision,
         snapshot=snapshot,
         source_id=source_id,
         retrieved_at=datetime.now(UTC),
     )
+    record_span("demo.retrieval", request_id=retrieval.request_id)
+    return retrieval

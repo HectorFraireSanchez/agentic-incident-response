@@ -84,7 +84,15 @@ def record_incident(occurrence: str, revision: str, results: list[ProbeResult]) 
             (occurrence, revision, Jsonb([result.model_dump(mode="json") for result in results]), revision),
         ).fetchone()
         if inserted is not None:
-            return inserted[0]
+            from incident_response.telemetry import record_span
+
+            incident_id = inserted[0]
+            record_span("workflow.incident_opened", incident_id=incident_id)
+            for result in results:
+                if result.observed.retrieval is not None:
+                    record_span("workflow.probe", incident_id=incident_id,
+                                request_id=result.observed.retrieval.request_id)
+            return incident_id
 
         existing = connection.execute(
             "SELECT incident_id, served_revision FROM incidents WHERE occurrence = %s",

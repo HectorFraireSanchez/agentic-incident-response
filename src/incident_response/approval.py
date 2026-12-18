@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse
 from psycopg.types.json import Jsonb
 
 from incident_response.investigator import Diagnosis
+from incident_response.telemetry import record_span
 
 router = APIRouter(prefix="/incidents", tags=["Operator"])
 MIGRATION = Path(__file__).with_name("migrations") / "002_approvals.sql"
@@ -27,6 +28,7 @@ def transition(db: psycopg.Connection, incident_id: int, status: str, event: str
         "INSERT INTO incident_events (incident_id, kind, details) VALUES (%s, %s, %s)",
         (incident_id, event, Jsonb(details)),
     )
+    record_span(f'workflow.{event}', incident_id=incident_id, action_id=details.get('action_id'))
 
 
 def store_diagnosis(incident_id: int, diagnosis: Diagnosis) -> int | None:
