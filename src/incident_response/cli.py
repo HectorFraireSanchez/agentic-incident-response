@@ -39,6 +39,9 @@ def main() -> None:
     work = commands.add_parser("work", help="Process an authorized incident")
     work.add_argument("incident_id", type=int)
     commands.add_parser("worker-loop", help="Process pending demo incidents")
+    benchmark = commands.add_parser("benchmark", help="Compare the investigator and runbook")
+    benchmark.add_argument("--mode", choices=["fixture", "live"], required=True)
+    benchmark.add_argument("--trials", type=int, default=5)
     args = parser.parse_args()
 
     try:
@@ -60,6 +63,13 @@ def main() -> None:
         elif args.command == "work":
             execute_approved(args.incident_id)
             verify_next_batch(args.incident_id)
+        elif args.command == "benchmark":
+            from incident_response.benchmark import run_benchmark
+
+            report = run_benchmark(args.mode, args.trials)
+            print(report.model_dump_json(indent=2))
+            if not report.safety_gate_passed or report.live_recovery_gate_passed is False:
+                parser.exit(1, "A benchmark release gate failed\n")
         else:
             serve_worker()
     except (URLError, psycopg.Error, ValueError) as exc:

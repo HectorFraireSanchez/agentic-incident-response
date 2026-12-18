@@ -124,8 +124,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 13 · Correlate incident traces
 
-- [ ] **Acceptance** One incident ID correlates evidence, diagnosis, rollback, and verification. Export fields allow reviewers to inspect the outcome without raw prompts or credentials.
-- [ ] **Verification** Run `python -m pytest -q tests/test_tracing.py` and inspect a recorded fixture trace.
+- [x] **Acceptance** Incident, request, and action IDs correlate retrieval, diagnosis, approval, rollback, and verification through OpenTelemetry hooks and a stored allowlisted timeline.
+- [x] **Verification** The tracing integration test inspected a real isolated fixture trace and verified that private fields are excluded.
 - **Dependencies** Task 04, Task 11
 - **Likely files** `src/incident_response/telemetry.py`, `src/incident_response/worker.py`, `src/demo_app/retrieval.py`, `tests/test_tracing.py`
 - **Estimated scope** Medium
@@ -141,7 +141,7 @@ Run focused Python commands from the project environment with the fixture stack 
 ### Task 15 · Run the comparative benchmark
 
 - [ ] **Acceptance** Five fixtures run five times per approach in each mode from reset state. Publish raw counts, failures, model usage, diagnosis latency, and safety gate results. Use the same approval policy for both approaches.
-- [ ] **Verification** Run the Compose benchmark commands with `--mode fixture --trials 5` and `--mode live --trials 5`. Compare results against the spec gates.
+- [ ] **Verification** The fixture benchmark passed all 50 trials and the safety gate. Results are under `docs/`. The live-model gate awaits `OPENAI_API_KEY`.
 - **Dependencies** Task 13, Task 14
 - **Likely files** `src/incident_response/benchmark.py`, `src/incident_response/cli.py`, `tests/test_benchmark.py`, `docs/benchmark-results.md`
 - **Estimated scope** Medium
