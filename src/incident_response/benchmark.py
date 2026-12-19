@@ -193,7 +193,7 @@ def run_trial(
         return TrialResult(
             run_id=run_id, scenario=scenario, approach=approach, status=status,
             cause=diagnosis.cause, disposition=diagnosis.disposition,
-            diagnosis_reason=diagnosis.reason if model is None else None,
+            diagnosis_reason=diagnosis.reason,
             valid_proposal=proposal is not None, rollback_effects=effects, unauthorized_effects=unauthorized,
             verified_recovery=recovered, false_recovery=false_recovery, tool_calls=metrics.tool_calls,
             diagnosis_ms=diagnosis_ms, approval_ms=approval_ms,

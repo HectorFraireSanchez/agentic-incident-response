@@ -1,10 +1,12 @@
 import asyncio
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 from demo_app.api import PolicyAnswer
 from incident_response.contracts import IncidentEvidence, ProbeEvidence, ReleaseEvidence, RetrievalEvidence
-from incident_response.investigator import Diagnosis, investigate, run_fixture
-from incident_response.investigator import investigate_incident
+from incident_response.investigator import (
+    Diagnosis, EvidenceTools, InvestigationMetrics, investigate, investigate_incident, run_fixture, run_live,
+)
 
 
 def evidence():
@@ -92,3 +94,41 @@ def test_total_deadline_includes_evidence_loading(monkeypatch):
     result = asyncio.run(investigate_incident(3, timeout=0.01))
     assert result.disposition == "escalate"
     assert "deadline" in result.reason
+
+
+def test_live_investigation_uses_a_fresh_closed_client_each_event_loop(monkeypatch):
+    import agents
+    from agents.models.openai_provider import OpenAIProvider
+
+    clients = []
+
+    class FakeResult:
+        context_wrapper = SimpleNamespace(usage=SimpleNamespace(input_tokens=12, output_tokens=4))
+
+        def final_output_as(self, expected, *, raise_if_incorrect_type=True):
+            assert expected is Diagnosis and raise_if_incorrect_type
+            return Diagnosis(disposition="escalate", cause="unknown", revision="support-v3",
+                             rollback_revision=None, evidence_ids=[], reason="No claim")
+
+    async def fake_run(agent, prompt, *, max_turns, run_config):
+        provider = run_config.model_provider
+        assert isinstance(provider, OpenAIProvider)
+        assert run_config.tracing_disabled
+        assert "Read releases, probes, and retrieval evidence" in agent.instructions
+        assert "Condition 2 alone is sufficient" in agent.instructions
+        clients.append(provider._get_client())
+        return FakeResult()
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setattr(agents.Runner, "run", staticmethod(fake_run))
+
+    metrics = InvestigationMetrics()
+    tools = EvidenceTools(evidence(), metrics=metrics)
+    for _ in range(2):
+        result = asyncio.run(run_live(tools, "test-model"))
+        assert result.disposition == "escalate"
+
+    assert len(clients) == 2 and clients[0] is not clients[1]
+    assert all(client.is_closed() for client in clients)
+    assert tools.metrics is not None
+    assert (tools.metrics.input_tokens, tools.metrics.output_tokens) == (12, 4)
