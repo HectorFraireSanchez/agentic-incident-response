@@ -192,23 +192,51 @@ same validated `site/run.json`.
 
 ## What I owned
 
-I directed the project from discovery through release using agent skills. I started with
-an interview to define the problem, then used the spec, implementation plan, and task
-breakdown to decide what to ship. I chose the wrong-answer incident and approved the
-split between local rollback execution and a public read-only replay. [Project intent](intent/agentic-incident-response.md) · [Implementation plan](../tasks/plan.md)
+I directed the project from discovery through release using agent skills. I started
+with an interview to define the problem, chose the wrong-answer incident, and approved
+local rollback execution with a public read-only replay. We used **spec-driven
+development** to turn those decisions into an approved V1 spec with testable
+requirements and release criteria. The implementation plan then broke that scope
+into 18 tasks with dependencies and acceptance criteria.
+[Project intent](intent/agentic-incident-response.md) · [V1 spec](specs/agentic-incident-response-v1.md) · [Implementation plan](../tasks/plan.md)
 
-I directed the first four tasks one at a time. After Task 04, I realized I had started
-implementation without making test-driven development explicit. Before moving on, I
-asked the coding agent to compare the existing tests with each task's acceptance criteria
-and add missing regression coverage. I read the audit findings and confirmed the suite
-passed. One check showed that two wrong citations stay below the alert threshold.
-Three open an incident even when the answer itself is correct.
+We used **incremental implementation** to build and verify the workflow in small steps.
+I directed Tasks 01–04 one at a time and had the coding agent verify each task against
+its acceptance criteria. After Task 04, I realized I had started implementation without
+making test-driven development explicit. I asked the coding agent to audit the existing
+tests against those criteria and add missing regression coverage. I read the findings
+and confirmed the suite passed. One check showed that two wrong citations stay below
+the alert threshold. Three open an incident even when the answer itself is correct.
 [Detector coverage](../tests/test_detector.py)
 
-For Tasks 05–18, I authorized the agents to work autonomously within the approved plan
-and required incremental implementation and test-driven development for applicable
-tasks. I finished by directing a focused review of the code and README for clarity.
+Before starting Task 05, I made **test-driven development (TDD)** an explicit
+requirement for applicable implementation work through Task 18. I authorized the
+agents to continue implementing and verifying each increment within the approved plan.
+I finished by directing a focused review of the code and README for clarity.
 I owned the scope decisions, the change in how we verified the work, and review of the
 reported results. Coding agents carried out the implementation and test changes. The
 debugging examples above document issues uncovered during that work.
 [Task checklist](../tasks/todo.md)
+
+### How I directed subagents
+
+I asked the primary coding agent to follow the task dependencies in order, delegate
+work that could proceed independently, and bring in separate reviewers at checkpoints.
+I set a limit of three concurrent implementation agents. The primary agent spawned six
+agents for implementation or documentation and two for review.
+
+The session showed three periods of overlap.
+
+- The recovery-verifier agent (Task 10) overlapped with an early review of the
+  investigator and rollback. The rollback implementation (Task 07) had already finished.
+- The browser test and CI work (Task 12) ran alongside the incident-tracing work
+  (Task 13).
+- The static replay (Task 17) and portfolio documentation (Task 18) ran alongside a
+  release review of Tasks 06–16. That was two delivery agents and one reviewer.
+
+Each delivery agent used a Git worktree on a separate task branch. A worktree gives
+each agent its own checkout and working files while sharing the repository history.
+Changes stayed on those branches until the primary agent integrated them into
+`main`. The two reviewers used the main checkout. When the verifier agent hit a usage
+limit, its draft test stayed in its worktree. The primary agent adapted that test and
+finished Task 10 on `main`.

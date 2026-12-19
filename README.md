@@ -23,6 +23,7 @@ The rollback switches the active revision of one synthetic app. The hosted site 
 | **Human approval and reliable execution** | FastAPI exposes the operator workflow. PostgreSQL stores the approval, action ID, and receipt. The worker reconciles a committed rollback after a crash. [Approval](src/incident_response/approval.py) · [Worker](src/incident_response/worker.py) |
 | **AI evaluation and engineering judgment** | The benchmark compares the model with a rule-based runbook using the same evidence and workflow. An independent Python verifier scores answers and sources, including a case where rollback succeeds but recovery fails. [Benchmark](docs/benchmark-results.md) · [Verifier](src/incident_response/verifier.py) |
 | **Observability and reproducible delivery** | OpenTelemetry correlates requests, incidents, and actions. Docker Compose runs the fixture. GitHub Actions checks it with pytest, Playwright, Ruff, and mypy. [Telemetry](src/incident_response/telemetry.py) · [CI](.github/workflows/ci.yml) |
+| **AI-assisted development and review** | Spec-driven development turned requirements into testable tasks. Incremental implementation verified each task, and test-driven development became a requirement for applicable work beginning with Task 05. [Development process](docs/case-study.md#what-i-owned) |
 
 ## Run locally
 
