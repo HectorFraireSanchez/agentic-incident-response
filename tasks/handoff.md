@@ -21,8 +21,8 @@ A focused public portfolio readiness review then made local documentation, test,
 
 ## Remaining review
 
-1. Hector should review and revise `docs/case-study.md`'s personal-contribution and attribution statements before treating the portfolio evidence as final. Task 18 remains unchecked for that personal review and final walkthrough preparation.
-2. The readiness-review changes are local only. If approved, push them and verify hosted CI. No Pages redeploy is needed unless the capture or deployed site assets change; any capture change requires `python site/validate_capture.py` and an approved Pages workflow dispatch.
+1. Hector approved using the coverage audit as the ownership example. The spec and case study record his project direction, review of the audit findings, and confirmation that the tests passed. Close Task 18 after verifying the case study on public GitHub.
+2. Hector approved pushing these changes to `main`. Verify hosted CI after the push. Pages only needs redeployment when the capture or deployed site assets change. A capture change requires `python site/validate_capture.py` and an approved Pages workflow dispatch.
 
 ## Configuration and safety notes
 

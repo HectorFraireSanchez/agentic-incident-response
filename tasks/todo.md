@@ -168,15 +168,16 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 18 · Package the interview evidence
 
-- [ ] **Acceptance** Publish reproducible setup, an integration and operator guide, a Mermaid sequence diagram, benchmark results, and one real debugging narrative. Link the public replay and describe personal design and review contributions.
-- [ ] **Verification** README, operator guide, and case study are ready locally with live results, Mermaid sequence diagram, debugging narratives, and reproduction steps. A clean Git clone at `8caef63` built and passed the credential-free suite. The public replay is linked at <https://hectorfrairesanchez.github.io/agentic-incident-response/>; only Hector's personal design/review contribution review remains before final release review.
+- [ ] **Acceptance** Publish reproducible setup, an integration and operator guide, a Mermaid sequence diagram, benchmark results, and one real debugging narrative. Link the public replay and describe Hector's design decisions and coverage audit review.
+- [x] **Verification** The README, operator guide, and case study cover reproduction, live results, the Mermaid sequence diagram, debugging narratives, and a short walkthrough. A clean Git clone at `8caef63` passed the credential-free suite. The public replay is linked, and the case study now records Hector's confirmed scope decisions and review of the Tasks 01–04 coverage audit and passing results.
+- **Publication** Hector approved the coverage audit as the ownership example. Close acceptance after verifying that the revised case study is publicly readable on GitHub.
 - **Dependencies** Task 15, Task 17
 - **Likely files** `README.md`, `docs/operator-guide.md`, `docs/case-study.md`
 - **Estimated scope** Medium
 
 #### Checkpoint after Task 18
 
-- [ ] Fixture mode was reproduced from a clean checkout at `8caef63`, including the browser suite and 50-run fixture benchmark. The hosted replay is live and inspected; final release review and Hector's personal contribution review remain.
+- [ ] Fixture mode was reproduced from a clean checkout at `8caef63`, including the browser suite and 50-run fixture benchmark. The hosted replay was inspected, and Hector's confirmed contributions are recorded. Close this checkpoint after verifying the public case study.
 
 ## Public portfolio readiness review
 
@@ -185,11 +186,11 @@ Run focused Python commands from the project environment with the fixture stack 
 - [x] Fixed the broken case-study link to the Chromium test, removed unconfirmed first-person contribution claims, added regression coverage for the incident page's `Cache-Control: no-store` header, and made replay publication reject a byte-order mark.
 - [x] Simplified the README for a first-time reviewer and moved detailed live-replay export instructions into the operator guide.
 - [x] Verification after the review changes: `ruff check .` passed; `mypy src` passed (17 source files); `pytest -q` passed (62 tests); `pytest -q browser_tests` passed (4 tests); `python site/validate_capture.py` passed.
-- [ ] Remaining: Hector confirms personal contribution and attribution statements (Task 18). The review changes are local only; no push, deploy, or visibility change was performed. Hosted CI and the Pages workflow were not rerun for these documentation/test/validator-only changes.
+- [x] Hector confirmed his personal contributions. The case study records his role in directing and reviewing the work, and Task 18 records the remaining acceptance items.
 
 ### Follow-up portfolio audit
 
-- [x] Cross-checked V1 requirements R1–R6 against Tasks 01–17, the workflow code, tests, and release artifacts. The recorded benchmarks support the README claims of 25/25 correct trials for each live-mode approach and 5/5 verified recoveries for the agent on the main scenario. Task 18 remains open for Hector's personal contribution review.
+- [x] Cross-checked V1 requirements R1–R6 against Tasks 01–17, the workflow code, tests, and release artifacts. The recorded benchmarks support the README claims of 25/25 correct trials for each live-mode approach and 5/5 verified recoveries for the agent on the main scenario.
 - [x] Reworked the README around the incident, a browser-first demo link, a key-free quick start, and links from each Agentic Engineer skill to its implementation or evaluation. Added a short interview walkthrough to the case study and restored the README anchor used by the published replay.
 - [x] Hardened the Pages capture validator to reject invalid values in allowed fields. Five new regression cases failed before the fix and passed afterward. The checked-in replay still validates. Confirmed that Git ignores `.env` and that the hosted replay returns HTTP 200 with a capture matching the checked-in file.
 - [x] Built and started an isolated Compose stack without an API key. The full pytest suite (67 tests), Chromium (4 tests), Ruff, mypy (17 source files), replay validator, and a local documentation link check passed. The browser suite exercised the local operator walkthrough and both replay modes.

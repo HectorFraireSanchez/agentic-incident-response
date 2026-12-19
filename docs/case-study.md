@@ -190,10 +190,25 @@ local `OPENAI_API_KEY` in `.env`. The capture published at the
 [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) is the
 same validated `site/run.json`.
 
-## Evidence and attribution
+## What I owned
 
-Hector chose the answer-quality regression as the flagship scenario and approved the
-split between local rollback execution and a public read-only replay. Development used
-AI coding assistance. The [project intent](intent/agentic-incident-response.md) records
-the scope choices, and the [task checklist](../tasks/todo.md) records implementation and
-verification.
+I directed the project from discovery through release using agent skills. I started with
+an interview to define the problem, then used the spec, implementation plan, and task
+breakdown to decide what to ship. I chose the wrong-answer incident and approved the
+split between local rollback execution and a public read-only replay. [Project intent](intent/agentic-incident-response.md) · [Implementation plan](../tasks/plan.md)
+
+I directed the first four tasks one at a time. After Task 04, I realized I had started
+implementation without making test-driven development explicit. Before moving on, I
+asked the coding agent to compare the existing tests with each task's acceptance criteria
+and add missing regression coverage. I read the audit findings and confirmed the suite
+passed. One check showed that two wrong citations stay below the alert threshold.
+Three open an incident even when the answer itself is correct.
+[Detector coverage](../tests/test_detector.py)
+
+For Tasks 05–18, I authorized the agents to work autonomously within the approved plan
+and required incremental implementation and test-driven development for applicable
+tasks. I finished by directing a focused review of the code and README for clarity.
+I owned the scope decisions, the change in how we verified the work, and review of the
+reported results. Coding agents carried out the implementation and test changes. The
+debugging examples above document issues uncovered during that work.
+[Task checklist](../tasks/todo.md)
