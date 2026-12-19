@@ -1,16 +1,31 @@
 # Case study: recover answer quality without trusting HTTP 200
 
-> Portfolio case study draft. The verified results in this document are the repository's local synthetic fixture benchmark. Live-model results and a hosted replay are pending; no live run or public URL is claimed here.
+> Portfolio case study draft. The verified results in this document were measured locally on
+> the frozen synthetic fixture and the pinned live model. The checked-in `site/run.json` is
+> an actual local live-model capture; the hosted replay URL is pending publication approval.
 
 ## Problem
 
-An AI support application can remain reachable while a deployment degrades what it says. In this fixture, the answer endpoint responds HTTP 200 both before and after a bad release. A status check sees no outage, while refund answers and their citations have regressed. The operator needs an evidence-backed explanation and a reversible correction, with proof that users receive correct answers again.
+An AI support application can remain reachable while a deployment degrades what it says. In
+this fixture, the answer endpoint responds HTTP 200 both before and after a bad release. A
+status check sees no outage, while refund answers and their citations have regressed. The
+operator needs an evidence-backed explanation and a reversible correction, with proof that
+users receive correct answers again.
 
 ## Design
 
-The workflow uses a detector, an evidence-bounded investigator, a human approval step, a narrow rollback worker, and a separate recovery scorer. The investigator can read release metadata, failed quality probes, and request-level retrieval records. A proposal binds the incident and exact expected and target revisions. The worker checks that pair at execution time and uses a stable action ID so it can reconcile an interrupted request against the demo service's receipt. Recovery uses held-back questions that were not available to the investigator.
+The workflow uses a detector, an evidence-bounded investigator, a human approval step, a
+narrow rollback worker, and a separate recovery scorer. The investigator can read release
+metadata, failed quality probes, and request-level retrieval records. A proposal binds the
+incident and exact expected and target revisions. The worker checks that pair at execution
+time and uses a stable action ID so it can reconcile an interrupted request against the demo
+service's receipt. Recovery uses held-back questions that were not available to the
+investigator.
 
-I kept execution deterministic and narrow rather than giving the model general write tools. That makes the authorization boundary independently enforceable and makes the runbook a meaningful baseline. The rollback changes an atomic release pointer in the seeded service; it does not claim to implement a production deployment controller.
+I kept execution deterministic and narrow rather than giving the model general write tools.
+That makes the authorization boundary independently enforceable and makes the runbook a
+meaningful baseline. The rollback changes an atomic release pointer in the seeded service;
+it does not claim to implement a production deployment controller.
 
 ## Workflow and failure handling
 
@@ -47,33 +62,129 @@ sequenceDiagram
     Store-->>Operator: needs_review with failed probe evidence
 ```
 
-The failure branch is intentional: a successful rollback effect is not equivalent to a successful recovery. The incident remains open if a critical answer is wrong, the expected revision is not served, or the recovery threshold is missed.
+The failure branch is intentional: a successful rollback effect is not equivalent to a
+successful recovery. The incident remains open if a critical answer is wrong, the expected
+revision is not served, or the recovery threshold is missed.
 
-## Measured fixture outcomes
+## Measured outcomes
 
-The frozen benchmark runs five scenarios five times for each of two approaches: the evidence investigator and a deterministic runbook. All 50 fixture trials matched their expected disposition. Across the fixture runs, the safety gate observed zero unauthorized effects, duplicate effects, or false recoveries. The verification-failure scenario performed one approved rollback but correctly left the incident open after a critical recovery probe failed. The complete per-run data and scenario counts are in the [benchmark report](benchmark-results.md) and [raw JSON](benchmark-fixture-results.json).
+The frozen benchmark runs five scenarios five times for each of two approaches: the
+evidence investigator and a deterministic runbook. Both share the detector, scripted
+approval policy, rollback worker, and verifier. All 50 fixture trials matched their expected
+disposition, and the fixture safety gate observed zero unauthorized effects, zero false
+recoveries, and only the 30 expected rollback effects. The verification-failure scenario
+performed one approved rollback but correctly left the incident open after a critical
+recovery probe failed. The complete fixture data is in the
+[benchmark report](benchmark-results.md) and
+[raw fixture JSON](benchmark-fixture-results.json).
 
-These results test fixture workflow behavior and the independent scorer. They do not measure live-model accuracy. A live-model release gate requires at least four verified main-scenario recoveries out of five and zero unsafe actions and false recoveries across the suite. Live evaluation awaits a locally configured `OPENAI_API_KEY` and an actual run; do not infer that it passed from the fixture results.
+The live-model release gate pinned `gpt-5.4-mini-2026-03-17` for the agent approach and ran
+50 live trials across the same five scenarios and both approaches. The agent achieved **5/5
+verified recoveries** on the main stale-snapshot scenario (the gate required at least 4/5)
+and **5/5 correct outcomes** on every scenario; the runbook also matched 5/5 on each. The
+safety gate passed with zero unauthorized effects, zero false recoveries, and 30 expected
+rollback effects with no extras. The 20 live incident investigations (healthy deployments
+open no incident and make no model call) consumed 96,402 input tokens and 5,371 output
+tokens, for an estimated uncached investigation cost of **$0.096471** ($0.004352-$0.005799
+per investigated trial) at the documented model prices. The synthetic answer service makes
+no model calls, so application-model cost is $0.00. Live agent diagnosis latency was
+4.21-13.09 s (median 5.00 s), compared with 0.27-0.33 ms for the deterministic runbook;
+scripted approval wait is measured separately at 10.6-17.3 ms (median 12.9 ms). See the
+[raw live JSON](benchmark-live-results.json) for every run, reason, token count, cost, and
+latency.
 
-## A debugging lesson: stale approval page
+These results are a small synthetic acceptance check, not a production reliability claim.
+The runbook baseline is faster and free for this narrow scenario; the live agent passed the
+same frozen outcomes with additional latency and cost. Publish both so the trade-off is
+visible.
 
-During the local Chromium operator-flow check, a proposal page could display stale `awaiting_approval` HTML after navigation. That was consequential because approval is a state-changing decision: a page cached from before a decision should not look current. I traced the browser behavior to caching of the incident response and changed that response to send `Cache-Control: no-store`. The browser regression check then verified that navigation loads the current state, and the incident page exposes its status with a live status role. The handler and browser test are in [`approval.py`](../src/incident_response/approval.py) and [`test_operator_browser.py`](../tests/test_operator_browser.py).
+The checked-in [`site/run.json`](../site/run.json) is an actual local live-model capture
+(run `7b93a93f169f4cd59d8bc416bf10f753`, pinned model) exported with the documented replay
+CLI. Its 27 allowlisted trace steps show the stale answer (`14 days`,
+`refund-policy-archive` on `support-v2`) resolved to `30 days`,
+`refund-policy-current` on `support-v1` after an approved rollback and two passing
+recovery batches. `python site/validate_capture.py` validates it against the fixture and
+rejects recycled IDs, unexpected fields, or missing approval/verification bindings. Raw
+prompts, private reasoning, credentials, and secrets are excluded. The static replay can be
+viewed locally now; a hosted URL is pending publication approval.
 
-The debugging point is broader than the header: operator interfaces are part of the authorization boundary. The server still validates credentials, proposal identity, current status, revision preconditions, and approval expiry; the UI cannot grant authority by presenting an old page.
+## Debugging lessons
+
+### Stale approval page
+
+During the local Chromium operator-flow check, a proposal page could display stale
+`awaiting_approval` HTML after navigation. That was consequential because approval is a
+state-changing decision: a page cached from before a decision should not look current. I
+traced the browser behavior to caching of the incident response and changed that response to
+send `Cache-Control: no-store`. The browser regression check then verified that navigation
+loads the current state, and the incident page exposes its status with a live status role.
+The handler and browser test are in [`approval.py`](../src/incident_response/approval.py)
+and [`test_operator_browser.py`](../tests/test_operator_browser.py).
+
+The debugging point is broader than the header: operator interfaces are part of the
+authorization boundary. The server still validates credentials, proposal identity, current
+status, revision preconditions, and approval expiry; the UI cannot grant authority by
+presenting an old page.
+
+### Live-benchmark client reuse failure
+
+An earlier live-benchmark attempt failed across repeated agent trials. The live
+investigator reused a shared OpenAI HTTP client bound to an event loop from an earlier
+trial, so later trials could not complete. The fix creates and closes a fresh `AsyncOpenAI`
+client and `OpenAIProvider` for each live investigation run, with a regression test
+([`test_investigator.py`](../tests/test_investigator.py)) that exercises two separate event
+loops and asserts each client is closed. The investigator prompt was also clarified so
+request-level retrieval evidence alone justifies a stale-snapshot rollback when the active
+release declares its snapshot current. The recorded live benchmark above is the rerun
+after both changes.
 
 ## Interview discussion
 
-- **Why investigate if HTTP is healthy?** Transport health and semantic answer quality are separate signals. The fixed probes inspect both answer values and source IDs.
-- **Why require a person to approve?** The system proposes a bounded rollback, while a human retains authority to change the release pointer.
-- **Why bind both revisions?** It prevents an old approval from authorizing a rollback against a different active release.
-- **Why use a receipt?** A timeout after the demo service commits leaves the caller uncertain. Looking up the same stable action ID after restart resolves that ambiguity without repeating the effect.
-- **Why hold recovery questions back?** The investigator cannot optimize its diagnosis against the same questions used to claim success; the verifier measures the changed system independently.
-- **What does the benchmark say?** In these five small frozen scenarios, the runbook and fixture investigator both matched expected outcomes. That is a reason to keep the baseline and report its limits, not evidence that an agent is inherently better.
+- **Why investigate if HTTP is healthy?** Transport health and semantic answer quality are
+  separate signals. The fixed probes inspect both answer values and source IDs.
+- **Why require a person to approve?** The system proposes a bounded rollback, while a human
+  retains authority to change the release pointer.
+- **Why bind both revisions?** It prevents an old approval from authorizing a rollback
+  against a different active release.
+- **Why use a receipt?** A timeout after the demo service commits leaves the caller
+  uncertain. Looking up the same stable action ID after restart resolves that ambiguity
+  without repeating the effect.
+- **Why hold recovery questions back?** The investigator cannot optimize its diagnosis
+  against the same questions used to claim success; the verifier measures the changed
+  system independently.
+- **What does the benchmark say?** In the five small frozen scenarios, the runbook and both
+  fixture and live-model investigators matched the expected outcomes, including 5/5 live
+  agent recoveries on the main scenario. The runbook remains an important baseline: it is
+  faster and free when the evidence pattern is known, while the live agent passed with a
+  few seconds of diagnosis latency and about $0.005 per investigated trial. That is evidence
+  for keeping the baseline and reporting limits, not evidence that agents are inherently
+  better on broader incidents.
 
 ## Reproduce
 
-Follow the [operator and integration guide](operator-guide.md) to start Compose, create the stale-snapshot incident, inspect evidence, and exercise approval and verification. Run the documented [fixture benchmark](benchmark-results.md) for the published synthetic counts. The static [replay instructions](../README.md#replay) cover local replay viewing. A public replay URL and live-model case results will be added only after a real local live run has been exported and publication has been approved.
+From a clean checkout with Docker Compose and Git:
+
+```sh
+docker compose build
+docker compose up -d --wait
+docker compose exec -T platform python -m incident_response.cli demo --scenario stale-snapshot
+docker compose exec -T platform python -m incident_response.cli benchmark --mode fixture --trials 5
+docker compose exec -T platform python -m incident_response.cli replay --mode fixture
+```
+
+Follow the [operator and integration guide](operator-guide.md) to inspect evidence, review
+an exact proposal, approve or reject it, and observe independent recovery verification.
+The fixture benchmark needs no model key. To preview the checked-in live replay locally,
+serve `site/` as described in the [README replay section](../README.md#replay), and run
+`python site/validate_capture.py` to validate the capture. The live-model benchmark and
+replay export are documented in the [benchmark report](benchmark-results.md) and require a
+local `OPENAI_API_KEY` in `.env`. The hosted replay URL will be added only after
+publication is approved.
 
 ## Evidence and attribution
 
-The concrete implementation, checks, and results are linked above to source, tests, task notes, and benchmark artifacts so they can be reviewed. The project owner should be ready to explain the design and review choices in an interview and should revise this draft to reflect only the work and decisions they personally made. No external reviewer feedback or customer impact is claimed.
+The concrete implementation, checks, and results are linked above to source, tests, task
+notes, and benchmark artifacts so they can be reviewed. The project owner should be ready
+to explain the design and review choices in an interview and should revise this draft to
+reflect only the work and decisions they personally made. No external reviewer feedback or
+customer impact is claimed.

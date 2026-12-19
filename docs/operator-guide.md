@@ -111,8 +111,9 @@ The incident page shows status and any recorded verification batches. Inspect th
 | `python -m incident_response.cli investigate` | Fixture or optional live evidence investigation. |
 | `python -m incident_response.cli work` / worker loop | Execute already-approved work and progress verification. |
 | `python -m incident_response.cli benchmark` | Run the frozen fixture or opt-in live comparative benchmark. |
+| `python -m incident_response.cli replay` | Export an allowlisted fixture or live incident replay bundle. |
 
-See the [benchmark report](benchmark-results.md) and [raw fixture results](benchmark-fixture-results.json). The fixture replay is reproducible without a paid model key. For replay export and local static viewing, use the [repository replay instructions](../README.md#replay); a live replay is required before public publication.
+See the [benchmark report](benchmark-results.md), [raw fixture results](benchmark-fixture-results.json), and [raw live results](benchmark-live-results.json). The fixture replay is reproducible without a paid model key. The checked-in `site/run.json` is an actual local live-model capture, validated with `python site/validate_capture.py`; for replay export and local static viewing, use the [repository replay instructions](../README.md#replay). Hosted publication still awaits approval.
 
 ## Reset and stop
 
