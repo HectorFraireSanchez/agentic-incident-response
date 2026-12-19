@@ -168,16 +168,16 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 18 · Package the interview evidence
 
-- [ ] **Acceptance** Publish reproducible setup, an integration and operator guide, a Mermaid sequence diagram, benchmark results, and one real debugging narrative. Link the public replay and describe Hector's design decisions and coverage audit review.
+- [x] **Acceptance** Publish reproducible setup, an integration and operator guide, a Mermaid sequence diagram, benchmark results, and one real debugging narrative. Link the public replay and describe Hector's design decisions and coverage audit review.
 - [x] **Verification** The README, operator guide, and case study cover reproduction, live results, the Mermaid sequence diagram, debugging narratives, and a short walkthrough. A clean Git clone at `8caef63` passed the credential-free suite. The public replay is linked, and the case study now records Hector's confirmed scope decisions and review of the Tasks 01–04 coverage audit and passing results.
-- **Publication** Hector approved the coverage audit as the ownership example. Close acceptance after verifying that the revised case study is publicly readable on GitHub.
+- **Publication** Hector approved the coverage audit as the ownership example. After pushing `451b9ca`, verified that the public GitHub case study and spec were readable without signing in and matched the committed text.
 - **Dependencies** Task 15, Task 17
 - **Likely files** `README.md`, `docs/operator-guide.md`, `docs/case-study.md`
 - **Estimated scope** Medium
 
 #### Checkpoint after Task 18
 
-- [ ] Fixture mode was reproduced from a clean checkout at `8caef63`, including the browser suite and 50-run fixture benchmark. The hosted replay was inspected, and Hector's confirmed contributions are recorded. Close this checkpoint after verifying the public case study.
+- [x] Fixture mode was reproduced from a clean checkout at `8caef63`, including the browser suite and 50-run fixture benchmark. The hosted replay was inspected, and the public case study records Hector's confirmed contributions.
 
 ## Public portfolio readiness review
 
@@ -186,7 +186,7 @@ Run focused Python commands from the project environment with the fixture stack 
 - [x] Fixed the broken case-study link to the Chromium test, removed unconfirmed first-person contribution claims, added regression coverage for the incident page's `Cache-Control: no-store` header, and made replay publication reject a byte-order mark.
 - [x] Simplified the README for a first-time reviewer and moved detailed live-replay export instructions into the operator guide.
 - [x] Verification after the review changes: `ruff check .` passed; `mypy src` passed (17 source files); `pytest -q` passed (62 tests); `pytest -q browser_tests` passed (4 tests); `python site/validate_capture.py` passed.
-- [x] Hector confirmed his personal contributions. The case study records his role in directing and reviewing the work, and Task 18 records the remaining acceptance items.
+- [x] Hector confirmed his personal contributions. The public case study records his role in directing and reviewing the work.
 
 ### Follow-up portfolio audit
 

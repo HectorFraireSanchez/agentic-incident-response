@@ -4,13 +4,13 @@
 
 V1 implementation, local verification, benchmarks, live replay capture, hosted CI, and Pages publication are complete. The repository is public with Hector's explicit approval, hosted CI passes, and the validated live capture is published at <https://hectorfrairesanchez.github.io/agentic-incident-response/>.
 
-A focused public portfolio readiness review then made local documentation, test, and publication-validator changes. They are committed locally on `main` but have not been pushed or deployed. Before making further changes, inspect `git status --short --branch` and `git log --oneline -8`; do not discard existing changes. Do not perform any additional publication or deployment without Hector's approval.
+The portfolio readiness and ownership updates were published on `main` in `451b9ca` with Hector's approval. Task 18 is complete. The existing Pages deployment serves the recorded replay. Before making further changes, inspect `git status --short --branch` and `git log --oneline -8`. Further pushes and deployments require Hector's approval.
 
 ## Verified state
 
 - Code/evidence clean-clone snapshot: commit `8caef63`, followed by hosted-link and readiness-review commits on `main`.
 - Final local checks after the readiness review: `ruff check .` passed, `mypy src` passed (17 source files), full `pytest -q` passed (62 tests), and browser suites passed (4 tests: live replay capture, fixture replay fallback, operator approval flow). `python site/validate_capture.py` passed.
-- Hosted GitHub Actions CI (`Local fixture checks`) last passed on the published documentation commit `6611436` (run `50431546404`). The readiness-review changes have not been pushed, so hosted CI has not run on them.
+- Hosted GitHub Actions CI (`Local fixture checks`) passed on `6611436` (run `50431546404`). Check the Actions history for the published portfolio follow-up.
 - Fixture benchmark: 50/50 trials correct across five scenarios and two approaches, `safety_gate_passed: true`, zero unauthorized effects, zero false recoveries, 30 expected rollback effects. Raw data: `docs/benchmark-fixture-results.json`; report: `docs/benchmark-results.md`.
 - Live benchmark: pinned `gpt-5.4-mini-2026-03-17`, 50/50 trials correct, `safety_gate_passed: true`, `live_recovery_gate_passed: true`. Agent and runbook both 5/5 correct on stale-snapshot, ambiguous-snapshot, healthy-deployment, unrelated-regression, and verification-failure. Agent main-scenario verified recoveries 5/5 (gate requires >=4/5). Zero unauthorized effects and zero false recoveries. Live agent investigations: 20 calls (healthy deployment opens no incident), 96,402 input tokens, 5,371 output tokens, estimated uncached investigation cost $0.096471; application model cost $0.00; runbook cost $0.00. Raw data: `docs/benchmark-live-results.json`.
 - Live invocation fix: live investigation creates and closes a fresh `AsyncOpenAI` client and `OpenAIProvider` per run, with regression coverage in `tests/test_investigator.py`. The investigator prompt was clarified so matching request-level stale retrieval alone justifies rollback for the ambiguous-snapshot scenario.
@@ -19,10 +19,10 @@ A focused public portfolio readiness review then made local documentation, test,
 - Readiness review changes: README simplified for a first-time reviewer; detailed live-replay export moved to `docs/operator-guide.md`; broken case-study link to `browser_tests/test_operator_browser.py` fixed; unconfirmed first-person contribution claims neutralized; incident-page `Cache-Control: no-store` regression test added in `tests/test_approval.py`.
 - Clean-snapshot reproduction: a clean Git clone of `8caef63` with no `.env` built and booted healthy, passed Ruff/mypy/pytest/browser tests, validated the live capture, reproduced the stale-snapshot demo and rescan, and passed the 50-run fixture benchmark with safety gate true. Its temporary Compose project was shut down.
 
-## Remaining review
+## Portfolio closeout
 
-1. Hector approved using the coverage audit as the ownership example. The spec and case study record his project direction, review of the audit findings, and confirmation that the tests passed. Close Task 18 after verifying the case study on public GitHub.
-2. Hector approved pushing these changes to `main`. Verify hosted CI after the push. Pages only needs redeployment when the capture or deployed site assets change. A capture change requires `python site/validate_capture.py` and an approved Pages workflow dispatch.
+- Hector approved using the coverage audit as the ownership example. The public case study records his project direction, review of the audit findings, and confirmation that the tests passed. The case study and spec on `main` matched the local text when retrieved without signing in.
+- A future capture change requires `python site/validate_capture.py` and an approved Pages workflow dispatch.
 
 ## Configuration and safety notes
 
