@@ -113,7 +113,7 @@ Run focused Python commands from the project environment with the fixture stack 
 - [x] **Acceptance** The credential-free Chromium flow exercises approval through verified recovery. The telemetry test rejects directions embedded in evidence. GitHub Actions is configured for Ruff, mypy, pytest, and Chromium.
 - [x] **Verification** Local Chromium and static checks passed, including on the clean-snapshot reproduction. Hosted GitHub Actions CI passed on commits `60034ba` and `5e91fb5` (latest run `50431047631`).
 - **Dependencies** Task 11
-- **Likely files** `tests/test_operator_browser.py`, `tests/test_telemetry_boundary.py`, `.github/workflows/ci.yml`, `pyproject.toml`, `dependency lockfile`
+- **Likely files** `browser_tests/test_operator_browser.py`, `tests/test_telemetry_boundary.py`, `.github/workflows/ci.yml`, `pyproject.toml`, `dependency lockfile`
 - **Estimated scope** Medium
 
 #### Checkpoint after Task 12
@@ -177,3 +177,12 @@ Run focused Python commands from the project environment with the fixture stack 
 #### Checkpoint after Task 18
 
 - [ ] Fixture mode was reproduced from a clean checkout at `8caef63`, including the browser suite and 50-run fixture benchmark. The hosted replay is live and inspected; final release review and Hector's personal contribution review remain.
+
+## Public portfolio readiness review
+
+- [x] Compared the spec, checklist, implementation, benchmark reports, capture, and hosted replay. Benchmark claims match the raw fixture and live JSON: 50/50 correct in each mode, safety gates passed, zero unauthorized effects and false recoveries, and the documented token, cost, and latency totals.
+- [x] Confirmed `.env.example` is tracked, `.env` is ignored and absent from Git history, and no tracked file or history entry matches common API-key/private-key patterns. The local `.env` remains untracked.
+- [x] Fixed the broken case-study link to the Chromium test, removed unconfirmed first-person contribution claims, added regression coverage for the incident page's `Cache-Control: no-store` header, and made replay publication reject a byte-order mark.
+- [x] Simplified the README for a first-time reviewer and moved detailed live-replay export instructions into the operator guide.
+- [x] Verification after the review changes: `ruff check .` passed; `mypy src` passed (17 source files); `pytest -q` passed (62 tests); `pytest -q browser_tests` passed (4 tests); `python site/validate_capture.py` passed.
+- [ ] Remaining: Hector confirms personal contribution and attribution statements (Task 18). The review changes are local only; no push, deploy, or visibility change was performed. Hosted CI and the Pages workflow were not rerun for these documentation/test/validator-only changes.

@@ -20,6 +20,13 @@ def require(condition: bool, reason: str) -> None:
         raise ValueError(reason)
 
 
+def load_capture(path: Path) -> dict:
+    data = path.read_bytes()
+    if data.startswith(b"\xef\xbb\xbf"):
+        raise ValueError("Capture must be UTF-8 without a byte-order mark")
+    return json.loads(data.decode("utf-8"))
+
+
 def validate_capture(capture: dict, fixture: dict) -> None:
     require(set(capture) == {
         "schema_version", "run_id", "mode", "model", "trace", "answer_comparison"
@@ -98,7 +105,7 @@ if __name__ == "__main__":
         path = HERE / "run.json"
         if not path.is_file() or path.stat().st_size > 64_000:
             raise ValueError("A local live-model export must be saved as site/run.json")
-        validate_capture(json.loads(path.read_text(encoding="utf-8-sig")),
+        validate_capture(load_capture(path),
                          json.loads((HERE / "fixture.json").read_text(encoding="utf-8-sig")))
     except (AttributeError, OSError, TypeError, ValueError, KeyError) as exc:
         raise SystemExit(f"Replay publication refused: {exc}") from None

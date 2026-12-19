@@ -1,23 +1,34 @@
 # Agentic Incident Response
 
-An incident-response workflow for an AI application that keeps returning HTTP 200 while a deployment makes its answers wrong. It investigates evidence, proposes a narrowly scoped rollback, waits for an operator to approve the exact revision pair, reconciles interrupted execution, and checks answer quality independently before it resolves the incident.
+An incident-response workflow for an AI application that keeps returning HTTP 200 while a deployment makes its answers wrong. It investigates evidence, proposes a narrowly scoped rollback, waits for an operator to approve the exact revision pair, reconciles interrupted execution, and checks answer quality independently before resolving the incident.
 
-The repository uses a local synthetic support-policy service. The default fixture runs without a model API key. The live investigation mode is optional and requires `OPENAI_API_KEY`.
+The repository uses a local synthetic support-policy service. The default fixture runs without a model API key. Live investigation is optional and requires `OPENAI_API_KEY`.
 
-## Run locally
+## See the replay
+
+The [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) steps through an actual local live-model run: the stale answer, evidence, approved rollback, action receipt, and two passing recovery batches. It is read-only and needs no backend or credentials. The checked-in capture is `site/run.json`; `site/fixture.json` is the credential-free fallback.
+
+To preview the same static site locally:
+
+```sh
+python -m http.server --bind 127.0.0.1 8080 --directory site
+```
+
+Open `http://127.0.0.1:8080`. Validate the checked-in capture with `python site/validate_capture.py`.
+
+## Run the synthetic fixture
 
 Requirements: Docker Compose and Git. From a clean checkout:
 
-Copy `.env.example` to `.env` and add your OpenAI key there only if you want
-live-model mode. `.env` is ignored by Git; the default fixture works with an
-empty key. Docker Compose passes the key to the platform service from `.env`.
-
 ```sh
+cp .env.example .env
 docker compose build
 docker compose up -d --wait
 docker compose ps
 curl http://127.0.0.1:8000/health
 ```
+
+The fixture works with an empty `OPENAI_API_KEY`. Add a key to `.env` only for live-model investigation; Docker Compose passes it to the platform service. `.env` is ignored by Git.
 
 Open the seeded quality regression and inspect its evidence:
 
@@ -26,54 +37,20 @@ docker compose exec platform python -m incident_response.cli demo --scenario sta
 docker compose exec platform python -m incident_response.cli scan
 ```
 
-The demo command first probes the healthy release and then activates the stale release. It prints scan results as JSON; the scan returns an incident ID when the probes detect the regression. Open `http://127.0.0.1:8000/incidents/<incident_id>` for the operator view and `http://127.0.0.1:8000/incidents/<incident_id>/evidence` for release, probe, and retrieval evidence. The fixture operator credential defaults to `local-fixture-operator`; see the [operator and integration guide](docs/operator-guide.md) before approving a state change.
+The demo command first probes the healthy release, then activates the stale release. It prints scan results as JSON; the scan returns an incident ID when the probes detect the regression. Open:
 
-The [benchmark report](docs/benchmark-results.md) documents all 50 deterministic fixture benchmark runs and the 50-run live-model release gate, including a healthy deployment, ambiguous evidence, an unrelated regression, and a rollback whose recovery check fails. The [raw fixture run data](docs/benchmark-fixture-results.json) and [raw live run data](docs/benchmark-live-results.json) are available for inspection. The live gate passed with 5/5 verified main-scenario recoveries for the pinned agent and a passing safety gate across all runs.
+- `http://127.0.0.1:8000/incidents/<incident_id>` for the operator view.
+- `http://127.0.0.1:8000/incidents/<incident_id>/evidence` for release, probe, and retrieval evidence.
 
-## Replay
+The fixture operator credential defaults to `local-fixture-operator`. See the [operator and integration guide](docs/operator-guide.md) before approving a state change.
 
-The interactive replay shows a sanitized run without requiring a backend or credentials. The checked-in `site/run.json` is an actual local live-model capture using the pinned investigation model; `site/fixture.json` remains the credential-free preview fallback when no live capture is available. The [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) is published from `site/run.json` by the Pages workflow. To inspect the local fixture replay bundle:
+## What was measured
 
-```sh
-docker compose exec platform python -m incident_response.cli replay --mode fixture
-```
+The [benchmark report](docs/benchmark-results.md) covers 50 deterministic fixture runs and a 50-run live-model release gate across five scenarios: a stale snapshot, ambiguous evidence, a healthy deployment, an unrelated regression, and a rollback whose recovery check fails. Both the agent and a deterministic runbook matched every frozen outcome; the live agent achieved 5/5 verified recoveries on the main scenario. Raw data: [fixture](docs/benchmark-fixture-results.json), [live](docs/benchmark-live-results.json).
 
-For a local live-model capture, configure `OPENAI_API_KEY` in `.env`. This exercises the isolated replay workflow and prints its allowlisted JSON bundle to stdout:
+## Safety boundaries
 
-```sh
-docker compose exec -T platform python -m incident_response.cli replay --mode live
-```
-
-Only after reviewing an actual live capture, save its JSON as `site/run.json`; it overrides the fixture preview when present and must pass `python site/validate_capture.py`. In PowerShell 7, capture it without a byte-order mark:
-
-```powershell
-docker compose exec -T platform python -m incident_response.cli replay --mode live |
-  Set-Content -Encoding utf8NoBOM site/run.json
-```
-
-Keep `site/fixture.json` as the credential-free preview fallback. Serve the static site locally from the repository root:
-
-```sh
-python -m http.server --bind 127.0.0.1 8080 --directory site
-```
-
-Then open `http://127.0.0.1:8080`. The page loads the live capture when `run.json` is present and falls back to the credential-free fixture preview otherwise. The public replay should use the actual local live-model run; do not present fixture output as a live-model run. Validate the checked-in capture with:
-
-```sh
-python site/validate_capture.py
-```
-
-The capture published at the [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) is the same validated `site/run.json`; any future update requires review and a fresh publication run.
-
-## Engineering evidence
-
-- [V1 product spec](docs/specs/agentic-incident-response-v1.md) — scope, safety boundaries, and release criteria.
-- [Task plan and verification notes](tasks/todo.md) — implementation sequence and recorded checks.
-- [Operator and integration guide](docs/operator-guide.md) — reproduce, inspect, approve, and operate the fixture.
-- [Case study](docs/case-study.md) — design decisions, measured fixture outcomes, and a debugging narrative.
-- [Benchmark report](docs/benchmark-results.md) and raw results: [fixture](docs/benchmark-fixture-results.json), [live](docs/benchmark-live-results.json).
-
-The workflow is intentionally limited to a seeded demo application's revision pointer. Investigation is read-only. The executor is restricted to the supported rollback and requires authenticated approval; independent held-back probes determine whether the incident can be resolved. It is not a general production remediation system.
+Investigation is read-only. The executor can only roll back the seeded demo's active release pointer, and only after authenticated approval of the exact incident, proposal, and revision pair. Independent held-back probes decide whether the incident can resolve. This is a synthetic demonstration, not a general production remediation system.
 
 ## Development checks
 
@@ -84,11 +61,11 @@ docker compose exec platform python -m pytest -q
 docker compose down
 ```
 
-See [AGENTS.md](AGENTS.md) for the fixture's service endpoints and operational boundaries. To run the browser suites locally, install Chromium in the container as the CI workflow does, then run them:
+To run the Chromium browser suites locally, install Chromium in the container as CI does:
 
 ```sh
 docker compose exec -T platform sh -ec "apt-get update && apt-get install -y --no-install-recommends libatomic1 && python -m playwright install --with-deps chromium"
 docker compose exec -T platform python -m pytest -q browser_tests
 ```
 
-The local live-model benchmark, GitHub Actions CI, and the [published replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) have been verified. The task notes record the exact run evidence and the remaining case-study review item.
+See [AGENTS.md](AGENTS.md) for fixture endpoints and operational boundaries, the [V1 spec](docs/specs/agentic-incident-response-v1.md) for scope and release criteria, and [tasks/todo.md](tasks/todo.md) for verification evidence. The [case study](docs/case-study.md) covers design decisions, measured outcomes, and debugging narratives.

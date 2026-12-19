@@ -125,3 +125,30 @@ docker compose up -d --wait
 ```
 
 Use plain `docker compose down` to stop services while preserving their state.
+
+## Export a replay
+
+The fixture replay is reproducible without a model key:
+
+```sh
+docker compose exec -T platform python -m incident_response.cli replay --mode fixture
+```
+
+A live replay requires `OPENAI_API_KEY` in `.env` and runs the isolated replay workflow with
+its scripted approval policy:
+
+```sh
+docker compose exec -T platform python -m incident_response.cli replay --mode live
+```
+
+To save a live capture as `site/run.json` without a byte-order mark, write it inside the
+container and copy it out:
+
+```sh
+docker compose exec -T platform sh -c 'python -m incident_response.cli replay --mode live > /tmp/run.json'
+docker compose cp platform:/tmp/run.json site/run.json
+python site/validate_capture.py
+```
+
+Review the capture before publishing it. The hosted replay must use an actual live-model run;
+do not present fixture output as a live-model run.

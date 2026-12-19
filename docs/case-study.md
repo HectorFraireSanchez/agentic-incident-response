@@ -23,7 +23,7 @@ time and uses a stable action ID so it can reconcile an interrupted request agai
 service's receipt. Recovery uses held-back questions that were not available to the
 investigator.
 
-I kept execution deterministic and narrow rather than giving the model general write tools.
+Execution is kept deterministic and narrow rather than giving the model general write tools.
 That makes the authorization boundary independently enforceable and makes the runbook a
 meaningful baseline. The rollback changes an atomic release pointer in the seeded service;
 it does not claim to implement a production deployment controller.
@@ -116,12 +116,14 @@ and can also be served locally from `site/`.
 
 During the local Chromium operator-flow check, a proposal page could display stale
 `awaiting_approval` HTML after navigation. That was consequential because approval is a
-state-changing decision: a page cached from before a decision should not look current. I
-traced the browser behavior to caching of the incident response and changed that response to
-send `Cache-Control: no-store`. The browser regression check then verified that navigation
-loads the current state, and the incident page exposes its status with a live status role.
-The handler and browser test are in [`approval.py`](../src/incident_response/approval.py)
-and [`test_operator_browser.py`](../tests/test_operator_browser.py).
+state-changing decision: a page cached from before a decision should not look current. The
+stale page was traced to caching of the incident response, which now sends
+`Cache-Control: no-store`. A regression test asserts that header, and the Chromium flow
+verifies navigation through approval and verified recovery. The incident page exposes its
+status with a live status role. The cache header is set in
+[`approval.py`](../src/incident_response/approval.py); the regression test is in
+[`test_approval.py`](../tests/test_approval.py), and the browser flow is in
+[`test_operator_browser.py`](../browser_tests/test_operator_browser.py).
 
 The debugging point is broader than the header: operator interfaces are part of the
 authorization boundary. The server still validates credentials, proposal identity, current

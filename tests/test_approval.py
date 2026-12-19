@@ -51,6 +51,14 @@ def test_operator_reviews_proposal_and_only_authenticated_requests_decide_it(
     assert (decision, actor, expiry) == ("approve", "local-operator", True)
 
 
+def test_incident_view_is_not_cached(release_database):
+    with TestClient(app) as client:
+        incident, _ = seed_proposal(release_database)
+        response = client.get(f"/incidents/{incident}")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+
+
 def test_rejection_is_final_for_the_proposal(release_database, monkeypatch):
     monkeypatch.setenv("OPERATOR_TOKEN", "fixture-operator")
     headers = {"Authorization": "Bearer fixture-operator"}

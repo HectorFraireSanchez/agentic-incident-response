@@ -28,12 +28,29 @@ def test_live_replay_requires_key(monkeypatch):
         build_replay("live")
 
 
-def test_checked_in_live_capture_passes_publication_validation():
+def load_validator():
     site = Path(__file__).parents[1] / "site"
     spec = importlib.util.spec_from_file_location("validate_capture", site / "validate_capture.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+def test_checked_in_live_capture_passes_publication_validation():
+    site = Path(__file__).parents[1] / "site"
+    validator = load_validator()
     capture = json.loads((site / "run.json").read_text(encoding="utf-8-sig"))
     fixture = json.loads((site / "fixture.json").read_text(encoding="utf-8-sig"))
-    module.validate_capture(capture, fixture)
+    validator.validate_capture(capture, fixture)
+    assert validator.load_capture(site / "run.json")["mode"] == "live"
+
+
+def test_publication_rejects_a_byte_order_mark(tmp_path):
+    site = Path(__file__).parents[1] / "site"
+    validator = load_validator()
+    capture = json.loads((site / "run.json").read_text(encoding="utf-8"))
+    with_bom = tmp_path / "run.json"
+    with_bom.write_bytes(b"\xef\xbb\xbf" + json.dumps(capture).encode("utf-8"))
+    with pytest.raises(ValueError, match="byte-order mark"):
+        validator.load_capture(with_bom)
