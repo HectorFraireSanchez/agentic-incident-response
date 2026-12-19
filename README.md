@@ -1,71 +1,54 @@
 # Agentic Incident Response
 
-An incident-response workflow for an AI application that keeps returning HTTP 200 while a deployment makes its answers wrong. It investigates evidence, proposes a narrowly scoped rollback, waits for an operator to approve the exact revision pair, reconciles interrupted execution, and checks answer quality independently before resolving the incident.
+A support app starts giving the wrong refund window after a deployment. Its API still returns HTTP 200, but customers see **14 days instead of 30**. This project detects the drop in answer quality, investigates which release caused it, and verifies that a human-approved rollback restores the correct answers.
 
-The repository uses a local synthetic support-policy service. The default fixture runs without a model API key. Live investigation is optional and requires `OPENAI_API_KEY`.
+**[Watch the interactive replay](https://hectorfrairesanchez.github.io/agentic-incident-response/)** · [Read the case study](docs/case-study.md) · [Inspect the benchmark](docs/benchmark-results.md)
 
-## See the replay
+The replay is a read-only recording of a real OpenAI model investigating the synthetic incident. You can inspect the evidence, recorded approval, rollback receipt, and recovery results in your browser. The local demo gives you the operator role and runs without an API key.
 
-The [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) steps through an actual local live-model run: the stale answer, evidence, approved rollback, action receipt, and two passing recovery batches. It is read-only and needs no backend or credentials. The checked-in capture is `site/run.json`; `site/fixture.json` is the credential-free fallback.
+## What happens during an incident
 
-To preview the same static site locally:
+1. **Detect wrong answers.** A Python checker asks ten known questions and compares the answers and policy sources with expected values. Three failures open one incident, even when every request succeeds.
+2. **Investigate with evidence.** The agent reads release history, failed checks, and records showing which policy was retrieved for each request. It cites the records that support a rollback or escalates when the evidence is insufficient.
+3. **Approve and roll back.** The operator authorizes one specific change. A separate worker checks the approval against the active release and records a rollback receipt so a restart can recover the outcome without repeating the change.
+4. **Verify recovery.** A separate checker asks fresh questions that the investigator never sees. Each batch must serve the expected release, pass every critical check, and pass at least nine of ten checks. Two passing batches are required to close the incident.
 
-```sh
-python -m http.server --bind 127.0.0.1 8080 --directory site
-```
+The rollback switches the active revision of one synthetic app. The hosted site only serves recorded data.
 
-Open `http://127.0.0.1:8080`. Validate the checked-in capture with `python site/validate_capture.py`.
+## What this project demonstrates
 
-## Run the synthetic fixture
+| Engineering skill | Where to see it |
+| --- | --- |
+| **Agent design and tool calling** | The OpenAI Agents SDK gives one agent a read-only evidence tool, a call and time budget, and a structured Pydantic response. Python validates its citations and rollback target before creating a proposal. [Investigator](src/incident_response/investigator.py) |
+| **Human approval and reliable execution** | FastAPI exposes the operator workflow. PostgreSQL stores the approval, action ID, and receipt. The worker reconciles a committed rollback after a crash. [Approval](src/incident_response/approval.py) · [Worker](src/incident_response/worker.py) |
+| **AI evaluation and engineering judgment** | The benchmark compares the model with a rule-based runbook using the same evidence and workflow. An independent Python verifier scores answers and sources, including a case where rollback succeeds but recovery fails. [Benchmark](docs/benchmark-results.md) · [Verifier](src/incident_response/verifier.py) |
+| **Observability and reproducible delivery** | OpenTelemetry correlates requests, incidents, and actions. Docker Compose runs the fixture. GitHub Actions checks it with pytest, Playwright, Ruff, and mypy. [Telemetry](src/incident_response/telemetry.py) · [CI](.github/workflows/ci.yml) |
 
-Requirements: Docker Compose and Git. From a clean checkout:
+## Run locally
 
-```sh
-cp .env.example .env
-docker compose build
-docker compose up -d --wait
-docker compose ps
-curl http://127.0.0.1:8000/health
-```
-
-The fixture works with an empty `OPENAI_API_KEY`. Add a key to `.env` only for live-model investigation; Docker Compose passes it to the platform service. `.env` is ignored by Git.
-
-Open the seeded quality regression and inspect its evidence:
+With Git and Docker Compose installed and Docker running:
 
 ```sh
+git clone https://github.com/HectorFraireSanchez/agentic-incident-response.git
+cd agentic-incident-response
+docker compose up --build -d --wait
 docker compose exec platform python -m incident_response.cli demo --scenario stale-snapshot
-docker compose exec platform python -m incident_response.cli scan
 ```
 
-The demo command first probes the healthy release, then activates the stale release. It prints scan results as JSON; the scan returns an incident ID when the probes detect the regression. Open:
+1. Find `incident_id` in the second JSON record. Open `http://127.0.0.1:8000/incidents/<incident_id>` with that number.
+2. Wait for `awaiting_approval` and refresh if needed. Review the cited evidence and the proposed change from `support-v2` to `support-v1`.
+3. Enter the local fixture credential `local-fixture-operator` and choose **Approve rollback**. Return to the incident view and refresh to see the receipt, two passing recovery batches, and `resolved`.
 
-- `http://127.0.0.1:8000/incidents/<incident_id>` for the operator view.
-- `http://127.0.0.1:8000/incidents/<incident_id>/evidence` for release, probe, and retrieval evidence.
+Use `docker compose down` to stop the services. For evidence endpoints, additional scenarios, tests, and optional live-model setup with `.env.example`, see the [operator guide](docs/operator-guide.md).
 
-The fixture operator credential defaults to `local-fixture-operator`. See the [operator and integration guide](docs/operator-guide.md) before approving a state change.
+## Results and trade-off
 
-## What was measured
+The live agent verified recovery in **5 of 5** trials of the main incident. Across five synthetic scenarios, both approaches matched every expected outcome: **25 of 25** for the live agent and **25 of 25** for the runbook. The live benchmark observed zero unauthorized rollback effects, duplicate rollback effects, or false recoveries.
 
-The [benchmark report](docs/benchmark-results.md) covers 50 deterministic fixture runs and a 50-run live-model release gate across five scenarios: a stale snapshot, ambiguous evidence, a healthy deployment, an unrelated regression, and a rollback whose recovery check fails. Both the agent and a deterministic runbook matched every frozen outcome; the live agent achieved 5/5 verified recoveries on the main scenario. Raw data: [fixture](docs/benchmark-fixture-results.json), [live](docs/benchmark-live-results.json).
+The runbook matched the agent and was faster and cost no model calls. These results establish behavior on a small, fixed test suite. They leave open whether a model helps on incidents outside those scenarios. The [benchmark report](docs/benchmark-results.md) explains the shared scripted approval policy and reports cost, latency, and [raw live results](docs/benchmark-live-results.json).
 
-## Safety boundaries
+## Explore the project
 
-Investigation is read-only. The executor can only roll back the seeded demo's active release pointer, and only after authenticated approval of the exact incident, proposal, and revision pair. Independent held-back probes decide whether the incident can resolve. This is a synthetic demonstration, not a general production remediation system.
-
-## Development checks
-
-```sh
-docker compose exec platform python -m ruff check .
-docker compose exec platform python -m mypy src
-docker compose exec platform python -m pytest -q
-docker compose down
-```
-
-To run the Chromium browser suites locally, install Chromium in the container as CI does:
-
-```sh
-docker compose exec -T platform sh -ec "apt-get update && apt-get install -y --no-install-recommends libatomic1 && python -m playwright install --with-deps chromium"
-docker compose exec -T platform python -m pytest -q browser_tests
-```
-
-See [AGENTS.md](AGENTS.md) for fixture endpoints and operational boundaries, the [V1 spec](docs/specs/agentic-incident-response-v1.md) for scope and release criteria, and [tasks/todo.md](tasks/todo.md) for verification evidence. The [case study](docs/case-study.md) covers design decisions, measured outcomes, and debugging narratives.
+- [Case study](docs/case-study.md) walks through the design, crash recovery, and two bugs caught during testing.
+- [Operator guide](docs/operator-guide.md) covers local operation and [replay export](docs/operator-guide.md#export-a-replay).
+- [V1 spec](docs/specs/agentic-incident-response-v1.md), [implementation plan](tasks/plan.md), and [task checklist](tasks/todo.md) record the scope and release evidence.

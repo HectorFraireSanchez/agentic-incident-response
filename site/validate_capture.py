@@ -40,6 +40,8 @@ def validate_capture(capture: dict, fixture: dict) -> None:
     require(set(trace) == {"incident_id", "served_revision", "status", "steps"}
             and trace["status"] == "resolved" and trace["served_revision"] == "support-v2",
             "Expected a resolved stale-snapshot incident")
+    require(type(trace["incident_id"]) is int and 1 <= trace["incident_id"] < 2**63,
+            "Invalid incident_id")
     require(capture["answer_comparison"] == fixture["answer_comparison"],
             "Expected the recorded synthetic policy comparison")
     fixture_steps = fixture["trace"]["steps"]
@@ -49,6 +51,19 @@ def validate_capture(capture: dict, fixture: dict) -> None:
     require(len(steps) == 27, "Expected a complete recorded timeline")
     require(all(set(step) <= STEP_KEYS and step["incident_id"] == trace["incident_id"]
                 for step in steps), "Unexpected trace fields or incident")
+    numeric_fields = {
+        "incident_id": (1, 2**63 - 1),
+        "proposal_id": (1, 2**63 - 1),
+        "passed_count": (0, 10),
+        "batch_number": (1, 2),
+    }
+    for step in steps:
+        for field, (minimum, maximum) in numeric_fields.items():
+            if field in step:
+                value = step[field]
+                require(type(value) is int and minimum <= value <= maximum, f"Invalid {field}")
+        if "passed" in step:
+            require(type(step["passed"]) is bool, "Invalid passed")
     requests = {step["request_id"] for step in steps if "request_id" in step}
     require(len(requests) == 10 and not requests & fixture_requests
             and all(ID.fullmatch(item) for item in requests), "Invalid or recycled retrieval records")

@@ -186,3 +186,10 @@ Run focused Python commands from the project environment with the fixture stack 
 - [x] Simplified the README for a first-time reviewer and moved detailed live-replay export instructions into the operator guide.
 - [x] Verification after the review changes: `ruff check .` passed; `mypy src` passed (17 source files); `pytest -q` passed (62 tests); `pytest -q browser_tests` passed (4 tests); `python site/validate_capture.py` passed.
 - [ ] Remaining: Hector confirms personal contribution and attribution statements (Task 18). The review changes are local only; no push, deploy, or visibility change was performed. Hosted CI and the Pages workflow were not rerun for these documentation/test/validator-only changes.
+
+### Follow-up portfolio audit
+
+- [x] Cross-checked V1 requirements R1–R6 against Tasks 01–17, the workflow code, tests, and release artifacts. The recorded benchmarks support the README claims of 25/25 correct trials for each live-mode approach and 5/5 verified recoveries for the agent on the main scenario. Task 18 remains open for Hector's personal contribution review.
+- [x] Reworked the README around the incident, a browser-first demo link, a key-free quick start, and links from each Agentic Engineer skill to its implementation or evaluation. Added a short interview walkthrough to the case study and restored the README anchor used by the published replay.
+- [x] Hardened the Pages capture validator to reject invalid values in allowed fields. Five new regression cases failed before the fix and passed afterward. The checked-in replay still validates. Confirmed that Git ignores `.env` and that the hosted replay returns HTTP 200 with a capture matching the checked-in file.
+- [x] Built and started an isolated Compose stack without an API key. The full pytest suite (67 tests), Chromium (4 tests), Ruff, mypy (17 source files), replay validator, and a local documentation link check passed. The browser suite exercised the local operator walkthrough and both replay modes.

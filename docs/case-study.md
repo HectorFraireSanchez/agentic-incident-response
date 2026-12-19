@@ -1,9 +1,8 @@
 # Case study: recover answer quality without trusting HTTP 200
 
-> Portfolio case study draft. The verified results in this document were measured locally on
-> the frozen synthetic fixture and the pinned live model. The checked-in `site/run.json` is
-> an actual local live-model capture, published at the
-> [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/).
+This case study follows a bad release from detection through recovery. Start with the
+[hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) to see the
+wrong answer, the evidence cited by the model, and the correct answer after rollback.
 
 ## Problem
 
@@ -144,6 +143,11 @@ after both changes.
 
 ## Interview discussion
 
+For a short walkthrough, open the replay at the 14-day refund answer. Follow the failed
+check to the archived policy, show the exact rollback the operator approved, and finish
+on the recovery batches. Then use the crash test to explain what happens if execution
+succeeds but the worker never receives the result. [Restart reconciliation test](../tests/test_reconciliation.py)
+
 - **Why investigate if HTTP is healthy?** Transport health and semantic answer quality are
   separate signals. The fixed probes inspect both answer values and source IDs.
 - **Why require a person to approve?** The system proposes a bounded rollback, while a human
@@ -178,9 +182,9 @@ docker compose exec -T platform python -m incident_response.cli replay --mode fi
 
 Follow the [operator and integration guide](operator-guide.md) to inspect evidence, review
 an exact proposal, approve or reject it, and observe independent recovery verification.
-The fixture benchmark needs no model key. To preview the checked-in live replay locally,
-serve `site/` as described in the [README replay section](../README.md#replay), and run
-`python site/validate_capture.py` to validate the capture. The live-model benchmark and
+The fixture benchmark needs no model key. To preview or validate the checked-in live
+capture, follow the [local replay instructions](operator-guide.md#preview-the-replay-locally).
+The live-model benchmark and
 replay export are documented in the [benchmark report](benchmark-results.md) and require a
 local `OPENAI_API_KEY` in `.env`. The capture published at the
 [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) is the
@@ -188,8 +192,8 @@ same validated `site/run.json`.
 
 ## Evidence and attribution
 
-The concrete implementation, checks, and results are linked above to source, tests, task
-notes, and benchmark artifacts so they can be reviewed. The project owner should be ready
-to explain the design and review choices in an interview and should revise this draft to
-reflect only the work and decisions they personally made. No external reviewer feedback or
-customer impact is claimed.
+Hector chose the answer-quality regression as the flagship scenario and approved the
+split between local rollback execution and a public read-only replay. Development used
+AI coding assistance. The [project intent](intent/agentic-incident-response.md) records
+the scope choices, and the [task checklist](../tasks/todo.md) records implementation and
+verification.

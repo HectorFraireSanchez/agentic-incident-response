@@ -54,3 +54,26 @@ def test_publication_rejects_a_byte_order_mark(tmp_path):
     with_bom.write_bytes(b"\xef\xbb\xbf" + json.dumps(capture).encode("utf-8"))
     with pytest.raises(ValueError, match="byte-order mark"):
         validator.load_capture(with_bom)
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("incident_id", "unexpected text"),
+    ("proposal_id", "unexpected text"),
+    ("passed", "unexpected text"),
+    ("passed_count", 10.0),
+    ("batch_number", True),
+])
+def test_publication_rejects_invalid_values_in_allowed_fields(field, value):
+    site = Path(__file__).parents[1] / "site"
+    validator = load_validator()
+    capture = validator.load_capture(site / "run.json")
+    fixture = validator.load_capture(site / "fixture.json")
+    trace = capture["trace"]
+    if field == "incident_id":
+        trace[field] = value
+    for step in trace["steps"]:
+        if field in step and (field != "batch_number" or step[field] == 1):
+            if field != "passed" or step["stage"] == "probe":
+                step[field] = value
+    with pytest.raises(ValueError, match=f"Invalid {field}"):
+        validator.validate_capture(capture, fixture)

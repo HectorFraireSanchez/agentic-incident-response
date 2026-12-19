@@ -12,7 +12,7 @@ In three weeks, ship a reproducible incident from HTTP 200 with wrong answers th
 - Use PostgreSQL for incident state and release receipts. Persist the platform action ID before dispatch. The demonstration service commits the revision change with its receipt in one transaction. The worker checks that receipt first after a restart.
 - Keep the verifier on the answer endpoint with held-back expectations. Two passing batches gate resolution. Persist each batch so the reason for an unresolved incident remains visible.
 - Use Docker Compose for local execution and an allowlisted JSON export for the hosted replay. GitHub Pages is the proposed host. Keep the replay export portable so an existing static host can serve it if Pages is unavailable.
-- Maintain the ordered checklist in this repository. There is no Git remote or connected issue tracker configured here. Once a GitHub repository is connected, use GitHub Issues to track concrete changes and link them back here.
+- Maintain the ordered checklist in this repository. Track new work in GitHub Issues when appropriate and link it back to the checklist.
 
 ## Dependency graph
 

@@ -61,13 +61,13 @@ Use fixture mode to produce a deterministic diagnosis without a model key:
 docker compose exec platform python -m incident_response.cli investigate <incident_id> --mode fixture
 ```
 
-Live mode calls the configured Agents SDK investigation model and requires `OPENAI_API_KEY` in the repository-root `.env` file. Docker Compose passes it only to the platform service. This is optional; a fixture diagnosis does not demonstrate live-model performance. The model can read only incident evidence and can propose a rollback or escalate. It cannot approve or execute the proposal.
+Live mode calls the configured Agents SDK investigation model. Copy `.env.example` to `.env` at the repository root, set `OPENAI_API_KEY`, and run `docker compose up -d --wait` to load the updated configuration. Git ignores `.env` and Docker Compose passes the key only to the platform service. The model can read incident evidence and propose a rollback or escalate. Approval and execution are separate steps.
 
-For an interactive live-model run in the synthetic service, pause the background worker before opening the incident. This gives you time to review the proposal before the worker sees an authenticated approval:
+For an interactive live-model run, pause the background worker before opening a fresh incident. This prevents the worker from saving a fixture diagnosis before you run the live investigator. Use a new occurrence name on each attempt:
 
 ```sh
 docker compose stop worker
-docker compose exec platform python -m incident_response.cli demo --scenario stale-snapshot
+docker compose exec platform python -m incident_response.cli demo --scenario stale-snapshot --occurrence live-walkthrough
 docker compose exec platform python -m incident_response.cli investigate <incident_id> --mode live
 ```
 
@@ -113,7 +113,7 @@ The incident page shows status and any recorded verification batches. Inspect th
 | `python -m incident_response.cli benchmark` | Run the frozen fixture or opt-in live comparative benchmark. |
 | `python -m incident_response.cli replay` | Export an allowlisted fixture or live incident replay bundle. |
 
-See the [benchmark report](benchmark-results.md), [raw fixture results](benchmark-fixture-results.json), and [raw live results](benchmark-live-results.json). The fixture replay is reproducible without a paid model key. The checked-in `site/run.json` is an actual local live-model capture, validated with `python site/validate_capture.py`; inspect it at the [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) or use the [repository replay instructions](../README.md#replay) for replay export and local static viewing.
+See the [benchmark report](benchmark-results.md), [raw fixture results](benchmark-fixture-results.json), and [raw live results](benchmark-live-results.json). The checked-in `site/run.json` records a local live-model investigation and is available in the [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/).
 
 ## Reset and stop
 
@@ -152,3 +152,28 @@ python site/validate_capture.py
 
 Review the capture before publishing it. The hosted replay must use an actual live-model run;
 do not present fixture output as a live-model run.
+
+### Preview the replay locally
+
+From the repository root, run the validator and serve the static assets with Python:
+
+```sh
+python site/validate_capture.py
+python -m http.server --bind 127.0.0.1 8080 --directory site
+```
+
+Open `http://127.0.0.1:8080`. The page displays the checked-in capture and uses the labeled
+fixture preview when `site/run.json` is absent.
+
+## Run the development checks
+
+With Compose running:
+
+```sh
+docker compose exec -T platform python -m ruff check src tests browser_tests
+docker compose exec -T platform python -m mypy src
+docker compose exec -T platform python -m pytest -q
+```
+
+The [CI workflow](../.github/workflows/ci.yml) also installs Chromium and runs the
+Playwright tests for the operator flow and static replay.
