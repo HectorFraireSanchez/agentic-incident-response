@@ -45,7 +45,7 @@ Run focused Python commands from the project environment with the fixture stack 
 ### Task 05 · Run the investigator
 
 - [x] **Acceptance** A fixture runner and opt-in Agents SDK runner share the diagnosis contract. Unsupported evidence, exhausted budgets, or repeated evidence-store failure escalate. The model can access read-only tools.
-- [ ] **Verification** Investigator tests and fixture CLI passed in Compose. Live verification with `gpt-5.4-mini-2026-03-17` awaits `OPENAI_API_KEY`.
+- [x] **Verification** Investigator tests and fixture CLI passed in Compose. Live verification with pinned `gpt-5.4-mini-2026-03-17` passed through interactive local investigation, the live benchmark, and the live replay capture.
 - **Dependencies** Task 04
 - **Likely files** `src/incident_response/investigator.py`, `src/incident_response/contracts.py`, `src/incident_response/cli.py`, `tests/test_investigator.py`
 - **Estimated scope** Medium
@@ -60,7 +60,7 @@ Run focused Python commands from the project environment with the fixture stack 
 
 #### Checkpoint after Task 06
 
-- [ ] Inspect one live-model diagnosis. Approve and reject separate fixture proposals and inspect their stored decisions.
+- [x] Inspected a live-model diagnosis and manually approved a proposal through verified recovery; a separate fixture proposal was rejected and its stored decision inspected.
 
 ## Week 2 · Act and verify
 
@@ -111,7 +111,7 @@ Run focused Python commands from the project environment with the fixture stack 
 ### Task 12 · Gate the local operator flow in CI
 
 - [x] **Acceptance** The credential-free Chromium flow exercises approval through verified recovery. The telemetry test rejects directions embedded in evidence. GitHub Actions is configured for Ruff, mypy, pytest, and Chromium.
-- [ ] **Verification** Local Chromium and static checks passed. The hosted GitHub Actions check awaits an authorized push.
+- [ ] **Verification** Local Chromium and static checks passed, including on the clean-snapshot reproduction. The hosted GitHub Actions check awaits an authorized push.
 - **Dependencies** Task 11
 - **Likely files** `tests/test_operator_browser.py`, `tests/test_telemetry_boundary.py`, `.github/workflows/ci.yml`, `pyproject.toml`, `dependency lockfile`
 - **Estimated scope** Medium
@@ -140,20 +140,20 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 15 · Run the comparative benchmark
 
-- [ ] **Acceptance** Five fixtures run five times per approach in each mode from reset state. Publish raw counts, failures, model usage, diagnosis latency, and safety gate results. Use the same approval policy for both approaches.
-- [ ] **Verification** The fixture benchmark passed all 50 trials and the safety gate. Results are under `docs/`. The live-model gate awaits `OPENAI_API_KEY`.
+- [x] **Acceptance** Five fixtures run five times per approach in each mode from reset state. Publish raw counts, failures, model usage, diagnosis latency, and safety gate results. Use the same approval policy for both approaches.
+- [x] **Verification** Both fixture (50/50 correct, safety gate passed) and live (50/50 correct, `live_recovery_gate_passed: true`, safety gate passed) benchmarks passed. Raw results and cost/latency summaries are under `docs/`.
 - **Dependencies** Task 13, Task 14
 - **Likely files** `src/incident_response/benchmark.py`, `src/incident_response/cli.py`, `tests/test_benchmark.py`, `docs/benchmark-results.md`
 - **Estimated scope** Medium
 
 #### Checkpoint after Task 15
 
-- [ ] Inspect raw benchmark counts, an ambiguous-evidence case, and each safety gate before preparing the public replay.
+- [x] Inspected raw benchmark counts for both modes, ambiguous-evidence cases, and each safety gate; results are documented in `docs/benchmark-results.md`.
 
 ### Task 16 · Export a replay bundle
 
-- [ ] **Acceptance** An actual local live-model run exports an allowlisted timeline with before-and-after answers, evidence, approval, receipt, and verification. The bundle references the run ID and omits secrets, raw prompts, and private reasoning.
-- [ ] **Verification** Replay tests passed, and a labeled fixture bundle with 27 trace steps is available for local preview. Actual live-model capture awaits `OPENAI_API_KEY`.
+- [x] **Acceptance** An actual local live-model run exports an allowlisted timeline with before-and-after answers, evidence, approval, receipt, and verification. The bundle references the run ID and omits secrets, raw prompts, and private reasoning.
+- [x] **Verification** Exported and validated a real live-model capture in `site/run.json` (run `7b93a93f169f4cd59d8bc416bf10f753`, 27 trace steps, UTF-8 without BOM) with `python site/validate_capture.py`. Replay tests pass, including validation and a labeled fixture fallback bundle.
 - **Dependencies** Task 13, Task 15
 - **Likely files** `src/incident_response/replay.py`, `src/incident_response/cli.py`, `tests/test_replay.py`, `site/run.json`
 - **Estimated scope** Medium
@@ -161,7 +161,7 @@ Run focused Python commands from the project environment with the fixture stack 
 ### Task 17 · Host the interactive replay
 
 - [ ] **Acceptance** A reviewer can step through the recorded timeline and inspect evidence and outcomes. The published site works with static assets and offers a link to the local reproduction instructions.
-- [ ] **Verification** The static replay passed local Chromium keyboard and mobile checks. A deployed URL awaits an actual live capture and publication approval.
+- [ ] **Verification** Local Chromium keyboard and mobile checks passed for the checked-in live capture and the fixture fallback, including on the clean snapshot. Hosted deployment awaits publication approval.
 - **Dependencies** Task 16
 - **Likely files** `site/index.html`, `site/replay.js`, `site/styles.css`, `.github/workflows/replay.yml`
 - **Estimated scope** Medium
@@ -169,11 +169,11 @@ Run focused Python commands from the project environment with the fixture stack 
 ### Task 18 · Package the interview evidence
 
 - [ ] **Acceptance** Publish reproducible setup, an integration and operator guide, a Mermaid sequence diagram, benchmark results, and one real debugging narrative. Link the public replay and describe personal design and review contributions.
-- [ ] **Verification** The README, operator guide, and case study are ready locally. A clean Git snapshot built and passed the credential-free suite. Hosted links and personal-contribution review await publication.
+- [ ] **Verification** README, operator guide, and case study are ready locally with live results, Mermaid sequence diagram, debugging narratives, and reproduction steps. A clean Git clone at `8caef63` built and passed the credential-free suite. Hosted links and personal-contribution review await publication approval.
 - **Dependencies** Task 15, Task 17
 - **Likely files** `README.md`, `docs/operator-guide.md`, `docs/case-study.md`
 - **Estimated scope** Medium
 
 #### Checkpoint after Task 18
 
-- [ ] Open the hosted replay independently, reproduce fixture mode from a clean checkout, and review the release evidence with Hector.
+- [ ] Fixture mode was reproduced from a clean checkout at `8caef63`, including the browser suite and 50-run fixture benchmark. The hosted replay inspection and final release review with Hector await publication approval.
