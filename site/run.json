@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "run_id": "7b93a93f169f4cd59d8bc416bf10f753",
+  "mode": "live",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "trace": {
+    "incident_id": 1,
+    "served_revision": "support-v2",
+    "status": "resolved",
+    "steps": [
+      {
+        "incident_id": 1,
+        "stage": "retrieval",
+        "occurred_at": "2026-12-19T02:04:03.737952Z",
+        "evidence_id": "incident:1:retrieval:1560c1cb4ca94089baaead9e2808d1d8",
+        "request_id": "1560c1cb4ca94089baaead9e2808d1d8",
+        "probe_id": "refund",
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "refund-policy-archive"
+      },
+      {
+        "incident_id": 1,
+        "stage": "retrieval",
+        "occurred_at": "2026-12-19T02:04:03.746501Z",
+        "evidence_id": "incident:1:retrieval:6f604fa15b1041038560109a4e7e5215",
+        "request_id": "6f604fa15b1041038560109a4e7e5215",
+        "probe_id": "return",
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "returns-policy-archive"
+      },
+      {
+        "incident_id": 1,
+        "stage": "retrieval",
+        "occurred_at": "2026-12-19T02:04:03.754559Z",
+        "evidence_id": "incident:1:retrieval:dda8690e295948ad8fdacb3cb588dea0",
+        "request_id": "dda8690e295948ad8fdacb3cb588dea0",
+        "probe_id": "damage",
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "delivery-policy-archive"
+      },
+      {
+        "incident_id": 1,
+        "stage": "retrieval",
+        "occurred_at": "2026-12-19T02:04:03.763058Z",
+        "evidence_id": "incident:1:retrieval:7c3b1961240a44f890451289120802b1",
+        "request_id": "7c3b1961240a44f890451289120802b1",
+        "probe_id": "exchange",
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "exchange-policy-current"
+      },
+      {
+        "incident_id": 1,
+        "stage": "retrieval",
+        "occurred_at": "2026-12-19T02:04:03.771559Z",
+        "evidence_id": "incident:1:retrieval:b775516263d340e4b8f6912689950ce6",
+        "request_id": "b775516263d340e4b8f6912689950ce6",
+        "probe_id": "warranty",
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "warranty-policy-current"
+      },
+      {
+        "incident_id": 1,
+        "stage": "retrieval",
+        "occurred_at": "2026-12-19T02:04:03.780028Z",
+        "evidence_id": "incident:1:retrieval:6c5d413c678948ba84ab3161475207a5",
+        "request_id": "6c5d413c678948ba84ab3161475207a5",
+        "probe_id": "pickup",
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "pickup-policy-current"
+      },
+      {
+        "incident_id": 1,
+        "stage": "retrieval",
+        "occurred_at": "2026-12-19T02:04:03.788534Z",
+        "evidence_id": "incident:1:retrieval:5acd12edf6f6498eacf268fd9405959e",
+        "request_id": "5acd12edf6f6498eacf268fd9405959e",
+        "probe_id": "price-match",
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "price-match-policy-current"
+      },
+      {
+        "incident_id": 1,
+        "stage": "retrieval",
+        "occurred_at": "2026-12-19T02:04:03.797142Z",
+        "evidence_id": "incident:1:retrieval:8c07e39f4fc34818918d205ad6e6bfad",
+        "request_id": "8c07e39f4fc34818918d205ad6e6bfad",
+        "probe_id": "gift-return",
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "gift-return-policy-current"
+      },
+      {
+        "incident_id": 1,
+        "stage": "retrieval",
+        "occurred_at": "2026-12-19T02:04:03.804669Z",
+        "evidence_id": "incident:1:retrieval:2aa551d1c2924b99b66ee80e6a2843bb",
+        "request_id": "2aa551d1c2924b99b66ee80e6a2843bb",
+        "probe_id": "missing-item",
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "missing-item-policy-current"
+      },
+      {
+        "incident_id": 1,
+        "stage": "retrieval",
+        "occurred_at": "2026-12-19T02:04:03.813562Z",
+        "evidence_id": "incident:1:retrieval:3ecf71fb7d5140fba8b4734cb4b36534",
+        "request_id": "3ecf71fb7d5140fba8b4734cb4b36534",
+        "probe_id": "invoice",
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "invoice-policy-current"
+      },
+      {
+        "incident_id": 1,
+        "stage": "incident_opened",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "revision": "support-v2"
+      },
+      {
+        "incident_id": 1,
+        "stage": "probe",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "evidence_id": "incident:1:probe:refund",
+        "probe_id": "refund",
+        "passed": false
+      },
+      {
+        "incident_id": 1,
+        "stage": "probe",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "evidence_id": "incident:1:probe:return",
+        "probe_id": "return",
+        "passed": false
+      },
+      {
+        "incident_id": 1,
+        "stage": "probe",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "evidence_id": "incident:1:probe:damage",
+        "probe_id": "damage",
+        "passed": false
+      },
+      {
+        "incident_id": 1,
+        "stage": "probe",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "evidence_id": "incident:1:probe:exchange",
+        "probe_id": "exchange",
+        "passed": true
+      },
+      {
+        "incident_id": 1,
+        "stage": "probe",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "evidence_id": "incident:1:probe:warranty",
+        "probe_id": "warranty",
+        "passed": true
+      },
+      {
+        "incident_id": 1,
+        "stage": "probe",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "evidence_id": "incident:1:probe:pickup",
+        "probe_id": "pickup",
+        "passed": true
+      },
+      {
+        "incident_id": 1,
+        "stage": "probe",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "evidence_id": "incident:1:probe:price-match",
+        "probe_id": "price-match",
+        "passed": true
+      },
+      {
+        "incident_id": 1,
+        "stage": "probe",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "evidence_id": "incident:1:probe:gift-return",
+        "probe_id": "gift-return",
+        "passed": true
+      },
+      {
+        "incident_id": 1,
+        "stage": "probe",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "evidence_id": "incident:1:probe:missing-item",
+        "probe_id": "missing-item",
+        "passed": true
+      },
+      {
+        "incident_id": 1,
+        "stage": "probe",
+        "occurred_at": "2026-12-19T02:04:03.819094Z",
+        "evidence_id": "incident:1:probe:invoice",
+        "probe_id": "invoice",
+        "passed": true
+      },
+      {
+        "incident_id": 1,
+        "stage": "proposal_created",
+        "occurred_at": "2026-12-19T02:04:09.037292Z",
+        "proposal_id": 1,
+        "revision": "support-v2",
+        "target_revision": "support-v1",
+        "disposition": "rollback",
+        "cause": "stale_snapshot",
+        "evidence_ids": [
+          "incident:1:release:support-v2",
+          "incident:1:probe:refund",
+          "incident:1:retrieval:1560c1cb4ca94089baaead9e2808d1d8"
+        ]
+      },
+      {
+        "incident_id": 1,
+        "stage": "decision_recorded",
+        "occurred_at": "2026-12-19T02:04:09.053711Z",
+        "proposal_id": 1,
+        "decision": "approve"
+      },
+      {
+        "incident_id": 1,
+        "stage": "rollback_started",
+        "occurred_at": "2026-12-19T02:04:09.071078Z",
+        "action_id": "7849bef1a0ac4577aba1d04bc106a67b",
+        "proposal_id": 1
+      },
+      {
+        "incident_id": 1,
+        "stage": "rollback_recorded",
+        "occurred_at": "2026-12-19T02:04:09.093928Z",
+        "action_id": "7849bef1a0ac4577aba1d04bc106a67b",
+        "revision": "support-v2",
+        "target_revision": "support-v1"
+      },
+      {
+        "incident_id": 1,
+        "stage": "verification_recorded",
+        "occurred_at": "2026-12-19T02:04:09.211570Z",
+        "passed": true,
+        "passed_count": 10,
+        "batch_number": 1
+      },
+      {
+        "incident_id": 1,
+        "stage": "verification_recorded",
+        "occurred_at": "2026-12-19T02:04:09.363680Z",
+        "passed": true,
+        "passed_count": 10,
+        "batch_number": 2
+      }
+    ]
+  },
+  "answer_comparison": {
+    "question": "how many days do i have to request a refund?",
+    "before": {
+      "answer_days": 14,
+      "source_id": "refund-policy-archive",
+      "served_revision": "support-v2"
+    },
+    "after": {
+      "answer_days": 30,
+      "source_id": "refund-policy-current",
+      "served_revision": "support-v1"
+    }
+  }
+}

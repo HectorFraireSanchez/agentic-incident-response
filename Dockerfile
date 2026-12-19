@@ -10,7 +10,7 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src
 COPY src/ src/
 COPY tests/ tests/
 COPY browser_tests/ browser_tests/
-COPY site/index.html site/styles.css site/replay.js site/fixture.json site/
+COPY site/index.html site/styles.css site/replay.js site/fixture.json site/run.json site/validate_capture.py site/
 COPY evals/fixtures/support_policy.json evals/fixtures/detection.json evals/fixtures/
 COPY evals/fixtures/recovery.json evals/fixtures/outcomes.json evals/fixtures/
 

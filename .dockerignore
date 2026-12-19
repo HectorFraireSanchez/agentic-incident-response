@@ -20,4 +20,6 @@
 !site/styles.css
 !site/replay.js
 !site/fixture.json
+!site/run.json
+!site/validate_capture.py
 **/__pycache__

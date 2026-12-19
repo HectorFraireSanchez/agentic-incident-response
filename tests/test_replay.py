@@ -1,3 +1,7 @@
+import importlib.util
+import json
+from pathlib import Path
+
 import pytest
 
 from incident_response.replay import build_replay
@@ -22,3 +26,14 @@ def test_live_replay_requires_key(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     with pytest.raises(ValueError, match="OPENAI_API_KEY"):
         build_replay("live")
+
+
+def test_checked_in_live_capture_passes_publication_validation():
+    site = Path(__file__).parents[1] / "site"
+    spec = importlib.util.spec_from_file_location("validate_capture", site / "validate_capture.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    capture = json.loads((site / "run.json").read_text(encoding="utf-8-sig"))
+    fixture = json.loads((site / "fixture.json").read_text(encoding="utf-8-sig"))
+    module.validate_capture(capture, fixture)
