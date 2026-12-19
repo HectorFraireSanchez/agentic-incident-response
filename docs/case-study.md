@@ -2,7 +2,8 @@
 
 > Portfolio case study draft. The verified results in this document were measured locally on
 > the frozen synthetic fixture and the pinned live model. The checked-in `site/run.json` is
-> an actual local live-model capture; the hosted replay URL is pending publication approval.
+> an actual local live-model capture, published at the
+> [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/).
 
 ## Problem
 
@@ -105,8 +106,9 @@ CLI. Its 27 allowlisted trace steps show the stale answer (`14 days`,
 `refund-policy-current` on `support-v1` after an approved rollback and two passing
 recovery batches. `python site/validate_capture.py` validates it against the fixture and
 rejects recycled IDs, unexpected fields, or missing approval/verification bindings. Raw
-prompts, private reasoning, credentials, and secrets are excluded. The static replay can be
-viewed locally now; a hosted URL is pending publication approval.
+prompts, private reasoning, credentials, and secrets are excluded. The static replay is
+available at the [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/)
+and can also be served locally from `site/`.
 
 ## Debugging lessons
 
@@ -178,8 +180,9 @@ The fixture benchmark needs no model key. To preview the checked-in live replay 
 serve `site/` as described in the [README replay section](../README.md#replay), and run
 `python site/validate_capture.py` to validate the capture. The live-model benchmark and
 replay export are documented in the [benchmark report](benchmark-results.md) and require a
-local `OPENAI_API_KEY` in `.env`. The hosted replay URL will be added only after
-publication is approved.
+local `OPENAI_API_KEY` in `.env`. The capture published at the
+[hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) is the
+same validated `site/run.json`.
 
 ## Evidence and attribution
 

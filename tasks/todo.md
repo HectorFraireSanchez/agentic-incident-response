@@ -111,7 +111,7 @@ Run focused Python commands from the project environment with the fixture stack 
 ### Task 12 · Gate the local operator flow in CI
 
 - [x] **Acceptance** The credential-free Chromium flow exercises approval through verified recovery. The telemetry test rejects directions embedded in evidence. GitHub Actions is configured for Ruff, mypy, pytest, and Chromium.
-- [ ] **Verification** Local Chromium and static checks passed, including on the clean-snapshot reproduction. The hosted GitHub Actions check awaits an authorized push.
+- [x] **Verification** Local Chromium and static checks passed, including on the clean-snapshot reproduction. Hosted GitHub Actions CI passed on commits `60034ba` and `5e91fb5` (latest run `50431047631`).
 - **Dependencies** Task 11
 - **Likely files** `tests/test_operator_browser.py`, `tests/test_telemetry_boundary.py`, `.github/workflows/ci.yml`, `pyproject.toml`, `dependency lockfile`
 - **Estimated scope** Medium
@@ -160,8 +160,8 @@ Run focused Python commands from the project environment with the fixture stack 
 
 ### Task 17 · Host the interactive replay
 
-- [ ] **Acceptance** A reviewer can step through the recorded timeline and inspect evidence and outcomes. The published site works with static assets and offers a link to the local reproduction instructions.
-- [ ] **Verification** Local Chromium keyboard and mobile checks passed for the checked-in live capture and the fixture fallback, including on the clean snapshot. Hosted deployment awaits publication approval.
+- [x] **Acceptance** A reviewer can step through the recorded timeline and inspect evidence and outcomes. The published site works with static assets and offers a link to the local reproduction instructions.
+- [x] **Verification** Local Chromium keyboard and mobile checks passed for the checked-in live capture and the fixture fallback, including on the clean snapshot. The Pages workflow (run `50431390141`) deployed the validated capture to <https://hectorfrairesanchez.github.io/agentic-incident-response/> after the repository was made public with Hector's approval; the page, CSS, JS, and `run.json` returned HTTP 200, and the served `run.json` hash matches the checked-in capture.
 - **Dependencies** Task 16
 - **Likely files** `site/index.html`, `site/replay.js`, `site/styles.css`, `.github/workflows/replay.yml`
 - **Estimated scope** Medium
@@ -169,11 +169,11 @@ Run focused Python commands from the project environment with the fixture stack 
 ### Task 18 · Package the interview evidence
 
 - [ ] **Acceptance** Publish reproducible setup, an integration and operator guide, a Mermaid sequence diagram, benchmark results, and one real debugging narrative. Link the public replay and describe personal design and review contributions.
-- [ ] **Verification** README, operator guide, and case study are ready locally with live results, Mermaid sequence diagram, debugging narratives, and reproduction steps. A clean Git clone at `8caef63` built and passed the credential-free suite. Hosted links and personal-contribution review await publication approval.
+- [ ] **Verification** README, operator guide, and case study are ready locally with live results, Mermaid sequence diagram, debugging narratives, and reproduction steps. A clean Git clone at `8caef63` built and passed the credential-free suite. The public replay is linked at <https://hectorfrairesanchez.github.io/agentic-incident-response/>; only Hector's personal design/review contribution review remains before final release review.
 - **Dependencies** Task 15, Task 17
 - **Likely files** `README.md`, `docs/operator-guide.md`, `docs/case-study.md`
 - **Estimated scope** Medium
 
 #### Checkpoint after Task 18
 
-- [ ] Fixture mode was reproduced from a clean checkout at `8caef63`, including the browser suite and 50-run fixture benchmark. The hosted replay inspection and final release review with Hector await publication approval.
+- [ ] Fixture mode was reproduced from a clean checkout at `8caef63`, including the browser suite and 50-run fixture benchmark. The hosted replay is live and inspected; final release review and Hector's personal contribution review remain.

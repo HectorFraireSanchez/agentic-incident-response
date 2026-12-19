@@ -113,7 +113,7 @@ The incident page shows status and any recorded verification batches. Inspect th
 | `python -m incident_response.cli benchmark` | Run the frozen fixture or opt-in live comparative benchmark. |
 | `python -m incident_response.cli replay` | Export an allowlisted fixture or live incident replay bundle. |
 
-See the [benchmark report](benchmark-results.md), [raw fixture results](benchmark-fixture-results.json), and [raw live results](benchmark-live-results.json). The fixture replay is reproducible without a paid model key. The checked-in `site/run.json` is an actual local live-model capture, validated with `python site/validate_capture.py`; for replay export and local static viewing, use the [repository replay instructions](../README.md#replay). Hosted publication still awaits approval.
+See the [benchmark report](benchmark-results.md), [raw fixture results](benchmark-fixture-results.json), and [raw live results](benchmark-live-results.json). The fixture replay is reproducible without a paid model key. The checked-in `site/run.json` is an actual local live-model capture, validated with `python site/validate_capture.py`; inspect it at the [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) or use the [repository replay instructions](../README.md#replay) for replay export and local static viewing.
 
 ## Reset and stop
 

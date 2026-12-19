@@ -32,7 +32,7 @@ The [benchmark report](docs/benchmark-results.md) documents all 50 deterministic
 
 ## Replay
 
-The interactive replay shows a sanitized run without requiring a backend or credentials. The checked-in `site/run.json` is an actual local live-model capture using the pinned investigation model; `site/fixture.json` remains the credential-free preview fallback when no live capture is available. A hosted replay URL is **pending publication approval**. To inspect the local fixture replay bundle:
+The interactive replay shows a sanitized run without requiring a backend or credentials. The checked-in `site/run.json` is an actual local live-model capture using the pinned investigation model; `site/fixture.json` remains the credential-free preview fallback when no live capture is available. The [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) is published from `site/run.json` by the Pages workflow. To inspect the local fixture replay bundle:
 
 ```sh
 docker compose exec platform python -m incident_response.cli replay --mode fixture
@@ -63,7 +63,7 @@ Then open `http://127.0.0.1:8080`. The page loads the live capture when `run.jso
 python site/validate_capture.py
 ```
 
-Publication and any remote push require approval.
+The capture published at the [hosted replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) is the same validated `site/run.json`; any future update requires review and a fresh publication run.
 
 ## Engineering evidence
 
@@ -91,4 +91,4 @@ docker compose exec -T platform sh -ec "apt-get update && apt-get install -y --n
 docker compose exec -T platform python -m pytest -q browser_tests
 ```
 
-The local live-model benchmark and replay capture have been verified; any remote push or hosted publication remains approval-gated and is tracked in the task notes.
+The local live-model benchmark, GitHub Actions CI, and the [published replay](https://hectorfrairesanchez.github.io/agentic-incident-response/) have been verified. The task notes record the exact run evidence and the remaining case-study review item.
