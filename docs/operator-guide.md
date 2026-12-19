@@ -61,14 +61,14 @@ Use fixture mode to produce a deterministic diagnosis without a model key:
 docker compose exec platform python -m incident_response.cli investigate <incident_id> --mode fixture
 ```
 
-Live mode calls the configured Agents SDK investigation model and requires `OPENAI_API_KEY`. This is optional; a fixture diagnosis does not demonstrate live-model performance. The model can read only incident evidence and can propose a rollback or escalate. It cannot approve or execute the proposal.
+Live mode calls the configured Agents SDK investigation model and requires `OPENAI_API_KEY` in the repository-root `.env` file. Docker Compose passes it only to the platform service. This is optional; a fixture diagnosis does not demonstrate live-model performance. The model can read only incident evidence and can propose a rollback or escalate. It cannot approve or execute the proposal.
 
 For an interactive live-model run in the synthetic service, pause the background worker before opening the incident. This gives you time to review the proposal before the worker sees an authenticated approval:
 
 ```sh
 docker compose stop worker
 docker compose exec platform python -m incident_response.cli demo --scenario stale-snapshot
-docker compose exec -e OPENAI_API_KEY platform python -m incident_response.cli investigate <incident_id> --mode live
+docker compose exec platform python -m incident_response.cli investigate <incident_id> --mode live
 ```
 
 Keep the printed incident ID. Review the page and its evidence, then approve the exact proposal in the browser. Start the worker only after approval:

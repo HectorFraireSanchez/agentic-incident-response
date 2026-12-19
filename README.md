@@ -8,6 +8,10 @@ The repository uses a local synthetic support-policy service. The default fixtur
 
 Requirements: Docker Compose and Git. From a clean checkout:
 
+Copy `.env.example` to `.env` and add your OpenAI key there only if you want
+live-model mode. `.env` is ignored by Git; the default fixture works with an
+empty key. Docker Compose passes the key to the platform service from `.env`.
+
 ```sh
 docker compose build
 docker compose up -d --wait
@@ -34,16 +38,16 @@ The interactive replay is intended to show a sanitized run without requiring a b
 docker compose exec platform python -m incident_response.cli replay --mode fixture
 ```
 
-For a local live-model capture, pass `OPENAI_API_KEY` to the platform container. This exercises the isolated replay workflow and prints its allowlisted JSON bundle to stdout:
+For a local live-model capture, configure `OPENAI_API_KEY` in `.env`. This exercises the isolated replay workflow and prints its allowlisted JSON bundle to stdout:
 
 ```sh
-docker compose exec -T -e OPENAI_API_KEY platform python -m incident_response.cli replay --mode live
+docker compose exec -T platform python -m incident_response.cli replay --mode live
 ```
 
 Only after reviewing an actual live capture, save its JSON as `site/run.json`; it overrides the fixture preview when present. In PowerShell 7, capture it without a byte-order mark:
 
 ```powershell
-docker compose exec -T -e OPENAI_API_KEY platform python -m incident_response.cli replay --mode live |
+docker compose exec -T platform python -m incident_response.cli replay --mode live |
   Set-Content -Encoding utf8NoBOM site/run.json
 ```
 

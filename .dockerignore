@@ -1,4 +1,6 @@
 *
+.env
+.env.*
 !pyproject.toml
 !uv.lock
 !src/

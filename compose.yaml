@@ -19,6 +19,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://fixture:fixture-only@db:5432/incident_response
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPERATOR_TOKEN: ${OPERATOR_TOKEN:-local-fixture-operator}
       AIR_TRACE_STDOUT: ${AIR_TRACE_STDOUT:-0}
     ports:
