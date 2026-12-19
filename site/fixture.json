@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "run_id": "ddb174a1343149a38b9c84f6247ffd4b",
+  "run_id": "226a9d2d57f34367b846d2a933ba5775",
   "mode": "fixture",
   "trace": {
     "incident_id": 1,
@@ -10,103 +10,123 @@
       {
         "incident_id": 1,
         "stage": "retrieval",
-        "occurred_at": "2026-12-18T09:04:09.913495Z",
-        "evidence_id": "incident:1:retrieval:306d1139fc654ce2a1dab654451de0a3",
-        "request_id": "306d1139fc654ce2a1dab654451de0a3",
+        "occurred_at": "2026-12-19T01:52:02.516241Z",
+        "evidence_id": "incident:1:retrieval:823217d375fc41c7b67fa69ae15c1955",
+        "request_id": "823217d375fc41c7b67fa69ae15c1955",
         "probe_id": "refund",
-        "revision": "support-v2"
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "refund-policy-archive"
       },
       {
         "incident_id": 1,
         "stage": "retrieval",
-        "occurred_at": "2026-12-18T09:04:09.925020Z",
-        "evidence_id": "incident:1:retrieval:f8beb32a8f604d1db4976d99e8728502",
-        "request_id": "f8beb32a8f604d1db4976d99e8728502",
+        "occurred_at": "2026-12-19T01:52:02.525165Z",
+        "evidence_id": "incident:1:retrieval:7a75bd920f414c30b861ef5cb70ae883",
+        "request_id": "7a75bd920f414c30b861ef5cb70ae883",
         "probe_id": "return",
-        "revision": "support-v2"
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "returns-policy-archive"
       },
       {
         "incident_id": 1,
         "stage": "retrieval",
-        "occurred_at": "2026-12-18T09:04:09.935608Z",
-        "evidence_id": "incident:1:retrieval:26a45469556144b4993441b40181de88",
-        "request_id": "26a45469556144b4993441b40181de88",
+        "occurred_at": "2026-12-19T01:52:02.532951Z",
+        "evidence_id": "incident:1:retrieval:061fabce04ef4cf9a41ee5ef65af2acc",
+        "request_id": "061fabce04ef4cf9a41ee5ef65af2acc",
         "probe_id": "damage",
-        "revision": "support-v2"
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "delivery-policy-archive"
       },
       {
         "incident_id": 1,
         "stage": "retrieval",
-        "occurred_at": "2026-12-18T09:04:09.945477Z",
-        "evidence_id": "incident:1:retrieval:132caf9e911d490b9c4aaccd2787248f",
-        "request_id": "132caf9e911d490b9c4aaccd2787248f",
+        "occurred_at": "2026-12-19T01:52:02.540754Z",
+        "evidence_id": "incident:1:retrieval:7bd38f7487604e6cbcf810446a8c98bb",
+        "request_id": "7bd38f7487604e6cbcf810446a8c98bb",
         "probe_id": "exchange",
-        "revision": "support-v2"
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "exchange-policy-current"
       },
       {
         "incident_id": 1,
         "stage": "retrieval",
-        "occurred_at": "2026-12-18T09:04:09.955635Z",
-        "evidence_id": "incident:1:retrieval:1337d0a45ae44156bba40dcc9c930675",
-        "request_id": "1337d0a45ae44156bba40dcc9c930675",
+        "occurred_at": "2026-12-19T01:52:02.548395Z",
+        "evidence_id": "incident:1:retrieval:d91f18b002d64d6faaf8ddd5a24eaed4",
+        "request_id": "d91f18b002d64d6faaf8ddd5a24eaed4",
         "probe_id": "warranty",
-        "revision": "support-v2"
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "warranty-policy-current"
       },
       {
         "incident_id": 1,
         "stage": "retrieval",
-        "occurred_at": "2026-12-18T09:04:09.965676Z",
-        "evidence_id": "incident:1:retrieval:1e15843c533b4306bde8c7d476075db0",
-        "request_id": "1e15843c533b4306bde8c7d476075db0",
+        "occurred_at": "2026-12-19T01:52:02.556622Z",
+        "evidence_id": "incident:1:retrieval:77251cdb745642dc951b433b067c8806",
+        "request_id": "77251cdb745642dc951b433b067c8806",
         "probe_id": "pickup",
-        "revision": "support-v2"
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "pickup-policy-current"
       },
       {
         "incident_id": 1,
         "stage": "retrieval",
-        "occurred_at": "2026-12-18T09:04:09.976393Z",
-        "evidence_id": "incident:1:retrieval:0b00fa82364a4bb7af34e906b8559b5c",
-        "request_id": "0b00fa82364a4bb7af34e906b8559b5c",
+        "occurred_at": "2026-12-19T01:52:02.565125Z",
+        "evidence_id": "incident:1:retrieval:44a5c31d3d8946fc9b4379299a3b7b12",
+        "request_id": "44a5c31d3d8946fc9b4379299a3b7b12",
         "probe_id": "price-match",
-        "revision": "support-v2"
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "price-match-policy-current"
       },
       {
         "incident_id": 1,
         "stage": "retrieval",
-        "occurred_at": "2026-12-18T09:04:09.986691Z",
-        "evidence_id": "incident:1:retrieval:6ac5206aadb64232b15e68a14687b2e7",
-        "request_id": "6ac5206aadb64232b15e68a14687b2e7",
+        "occurred_at": "2026-12-19T01:52:02.573155Z",
+        "evidence_id": "incident:1:retrieval:7fc13b8e94e64a219f13d7499f29d0a4",
+        "request_id": "7fc13b8e94e64a219f13d7499f29d0a4",
         "probe_id": "gift-return",
-        "revision": "support-v2"
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "gift-return-policy-current"
       },
       {
         "incident_id": 1,
         "stage": "retrieval",
-        "occurred_at": "2026-12-18T09:04:09.998297Z",
-        "evidence_id": "incident:1:retrieval:a778ae37f1ba4bd29a66f6c940795b1b",
-        "request_id": "a778ae37f1ba4bd29a66f6c940795b1b",
+        "occurred_at": "2026-12-19T01:52:02.581136Z",
+        "evidence_id": "incident:1:retrieval:69336268e1ae4b4db3124887092008e0",
+        "request_id": "69336268e1ae4b4db3124887092008e0",
         "probe_id": "missing-item",
-        "revision": "support-v2"
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "missing-item-policy-current"
       },
       {
         "incident_id": 1,
         "stage": "retrieval",
-        "occurred_at": "2026-12-18T09:04:10.009476Z",
-        "evidence_id": "incident:1:retrieval:1fd89c69a49c4216b999484c0e1063d1",
-        "request_id": "1fd89c69a49c4216b999484c0e1063d1",
+        "occurred_at": "2026-12-19T01:52:02.588305Z",
+        "evidence_id": "incident:1:retrieval:185ea8704ed6493e974440db652beefb",
+        "request_id": "185ea8704ed6493e974440db652beefb",
         "probe_id": "invoice",
-        "revision": "support-v2"
+        "revision": "support-v2",
+        "snapshot": "stale",
+        "source_id": "invoice-policy-current"
       },
       {
         "incident_id": 1,
         "stage": "incident_opened",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "revision": "support-v2"
       },
       {
         "incident_id": 1,
         "stage": "probe",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "evidence_id": "incident:1:probe:refund",
         "probe_id": "refund",
         "passed": false
@@ -114,7 +134,7 @@
       {
         "incident_id": 1,
         "stage": "probe",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "evidence_id": "incident:1:probe:return",
         "probe_id": "return",
         "passed": false
@@ -122,7 +142,7 @@
       {
         "incident_id": 1,
         "stage": "probe",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "evidence_id": "incident:1:probe:damage",
         "probe_id": "damage",
         "passed": false
@@ -130,7 +150,7 @@
       {
         "incident_id": 1,
         "stage": "probe",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "evidence_id": "incident:1:probe:exchange",
         "probe_id": "exchange",
         "passed": true
@@ -138,7 +158,7 @@
       {
         "incident_id": 1,
         "stage": "probe",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "evidence_id": "incident:1:probe:warranty",
         "probe_id": "warranty",
         "passed": true
@@ -146,7 +166,7 @@
       {
         "incident_id": 1,
         "stage": "probe",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "evidence_id": "incident:1:probe:pickup",
         "probe_id": "pickup",
         "passed": true
@@ -154,7 +174,7 @@
       {
         "incident_id": 1,
         "stage": "probe",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "evidence_id": "incident:1:probe:price-match",
         "probe_id": "price-match",
         "passed": true
@@ -162,7 +182,7 @@
       {
         "incident_id": 1,
         "stage": "probe",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "evidence_id": "incident:1:probe:gift-return",
         "probe_id": "gift-return",
         "passed": true
@@ -170,7 +190,7 @@
       {
         "incident_id": 1,
         "stage": "probe",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "evidence_id": "incident:1:probe:missing-item",
         "probe_id": "missing-item",
         "passed": true
@@ -178,7 +198,7 @@
       {
         "incident_id": 1,
         "stage": "probe",
-        "occurred_at": "2026-12-18T09:04:10.018320Z",
+        "occurred_at": "2026-12-19T01:52:02.594288Z",
         "evidence_id": "incident:1:probe:invoice",
         "probe_id": "invoice",
         "passed": true
@@ -186,7 +206,7 @@
       {
         "incident_id": 1,
         "stage": "proposal_created",
-        "occurred_at": "2026-12-18T09:04:10.042934Z",
+        "occurred_at": "2026-12-19T01:52:02.610947Z",
         "proposal_id": 1,
         "revision": "support-v2",
         "target_revision": "support-v1",
@@ -195,35 +215,35 @@
         "evidence_ids": [
           "incident:1:release:support-v2",
           "incident:1:probe:refund",
-          "incident:1:retrieval:306d1139fc654ce2a1dab654451de0a3"
+          "incident:1:retrieval:823217d375fc41c7b67fa69ae15c1955"
         ]
       },
       {
         "incident_id": 1,
         "stage": "decision_recorded",
-        "occurred_at": "2026-12-18T09:04:10.057832Z",
+        "occurred_at": "2026-12-19T01:52:02.625779Z",
         "proposal_id": 1,
         "decision": "approve"
       },
       {
         "incident_id": 1,
         "stage": "rollback_started",
-        "occurred_at": "2026-12-18T09:04:10.080652Z",
-        "action_id": "04e70fa7a260496389aa48b598012148",
+        "occurred_at": "2026-12-19T01:52:02.643893Z",
+        "action_id": "353bc2aba26e43b29fe6bfe2cda175a8",
         "proposal_id": 1
       },
       {
         "incident_id": 1,
         "stage": "rollback_recorded",
-        "occurred_at": "2026-12-18T09:04:10.108224Z",
-        "action_id": "04e70fa7a260496389aa48b598012148",
+        "occurred_at": "2026-12-19T01:52:02.668108Z",
+        "action_id": "353bc2aba26e43b29fe6bfe2cda175a8",
         "revision": "support-v2",
         "target_revision": "support-v1"
       },
       {
         "incident_id": 1,
         "stage": "verification_recorded",
-        "occurred_at": "2026-12-18T09:04:10.262336Z",
+        "occurred_at": "2026-12-19T01:52:02.789817Z",
         "passed": true,
         "passed_count": 10,
         "batch_number": 1
@@ -231,7 +251,7 @@
       {
         "incident_id": 1,
         "stage": "verification_recorded",
-        "occurred_at": "2026-12-18T09:04:10.368534Z",
+        "occurred_at": "2026-12-19T01:52:02.877501Z",
         "passed": true,
         "passed_count": 10,
         "batch_number": 2
